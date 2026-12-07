@@ -1,0 +1,1310 @@
+{
+ "welche Spieler unserer Falken sind aktuell verletzt?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Stand nach dem letzten Spiel (06.12. gegen Stuttgart) fehlen weiter drei Spieler verletzt:\n\n• Frédérik Cabana – Kapitän und Topscorer, fehlt seit Ende November angeschlagen bzw. verletzt\n• Erik Němec – Oberkörperverletzung vom Auswärtsspiel am 20.11. in Lindau, damals waren rund 3–4 Wochen Ausfall prognostiziert\n• Paul Fabian – Langzeitverletzter, fällt schon seit Wochen durchgehend aus\n\nWieder im Kader sind dagegen Thomas Gauch und Justin Scheck, die Ende November nach überstandenen Verletzungen zurückkehrten. Chris Schutz hatte am 04.12. nur gefehlt, weil er krankheitsbedingt nicht im Aufgebot stand – am Sonntag war er wieder dabei.\n\nFür morgen in Erding (20:00 Uhr) gibt es noch keine offizielle Aufstellung – die Line-up-Meldung kommt wie immer am Spieltag.",
+   "kategorie": "agent",
+   "quellen": [
+    "So gehen wir ins Spiel gegen die Rebels",
+    "Falken behaupten Rang vier – souveräner 4:0 Auswärtssieg in Peiting",
+    "Last-Second-Schock im Allgäu! Falken lassen in Füssen zwei Punkte liegen",
+    "Personalupdate",
+    "Falken feiern Arbeitssieg gegen Höchstadt",
+    "Unser Line-up für das Auswärtsspiel beim EV Füssen steht!"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "verletz",
+       "ausfall",
+       "fehl",
+       "Aufstellung"
+      ],
+      "suchsatz": "Welche Falken-Spieler sind aktuell verletzt und fallen aus?",
+      "seit_tagen": 21,
+      "anzahl": 8
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 6,
+      "seit_tagen": 10,
+      "stichworte": [
+       "Personalupdate",
+       "verletz",
+       "Comeback",
+       "zurück"
+      ],
+      "suchsatz": "Aktueller Stand der Verletztenliste der Falken vor dem Spiel in Erding"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 17.3,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, welche Spieler der Heilbronner Falken aktuell verletzt sind. Die Texte befassen sich mit Themen wie Vertragssituationen, Spielergebnissen, der Lizenzierung für die Oberliga oder Trainerstatements. Daher kann ich diese Frage auf Basis der vorliegenden Dokumente nicht beantworten.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Letztes Spiel der Heilbronner Falken: Wer über das Saisonende hinaus Vertrag hat - STIMME.de",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Zweifel an Oberliga-Teilnahme der Falken? Was es mit den Gerüchten auf sich hat - STIMME.de",
+    "HEC Falken verlieren gegen die HC Tigers",
+    "Heilbronner Falken sind gerettet – Gericht erteilt Oberliga-Lizenz mit Auflagen - STIMME.de (Teil 4)",
+    "Falken-Trainer Martin Jiranek wünscht sich gegen Selb ein klares Statement - STIMME.de (Teil 2)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 7.9,
+   "fehler": null
+  }
+ },
+ "Wie ist die Bilanz gegen Erding Gladiators?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "In den erfassten Saisons (seit 2025/26) stehen die Falken bei 5 Duellen mit Erding: 2 Siege, 3 Niederlagen, Tore 19:17.\n\n• Heim: 3 Spiele, 2 Siege, 1 Niederlage, Tore 14:9\n• Auswärts: 2 Spiele, 0 Siege, 2 Niederlagen, Tore 5:8\n\nDie letzten Ergebnisse:\n• 25.10.2026 Heilbronner Falken – Erding Gladiators 5:0\n• 22.02.2026 Heilbronner Falken – Erding Gladiators 2:7\n• 23.12.2025 Erding Gladiators – Heilbronner Falken 5:4\n• 14.11.2025 Heilbronner Falken – Erding Gladiators 7:2\n• 05.10.2025 Erding Gladiators – Heilbronner Falken 3:1\n\nAuffällig: Auswärts läuft es gegen Erding noch gar nicht, zu Hause dafür deutlich besser. Am Dienstag, 08.12.2026 um 20:00 Uhr, gastieren die Falken erneut in Erding.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH fg AS (\n  SELECT s.label AS season,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN 'Heim' ELSE 'Auswärts' END AS ort,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.home_score ELSE g.away_score END AS tore,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.away_score ELSE g.home_score END AS gegentore,\n         g.overtime, g.shootout\n  FROM games g\n  JOIN teams ht ON ht.id = g.home_team_id\n  JOIN teams at ON at.id = g.away_team_id\n  JOIN seasons s ON s.id = g.season_id\n  WHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n    AND (ht.name ILIKE '%Erding%' OR at.name ILIKE '%Erding%')\n    AND g.home_score IS NOT NULL\n)\nSELECT COUNT(*) AS spiele,\n       COUNT(*) FILTER (WHERE tore > gegentore) AS siege,\n       COUNT(*) FILTER (WHERE tore < gegentore) AS niederlagen,\n       SUM(tore) AS tore, SUM(gegentore) AS gegentore\nFROM fg"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT s.label AS saison,\n       to_char(g.date,'DD.MM.YYYY') AS datum,\n       ht.name AS heim, at.name AS gast,\n       g.home_score AS tore_heim, g.away_score AS tore_gast,\n       g.overtime AS verl, g.shootout AS pen\nFROM games g\nJOIN teams ht ON ht.id = g.home_team_id\nJOIN teams at ON at.id = g.away_team_id\nJOIN seasons s ON s.id = g.season_id\nWHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n  AND (ht.name ILIKE '%Erding%' OR at.name ILIKE '%Erding%')\n  AND g.home_score IS NOT NULL\nORDER BY g.date DESC"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH fg AS (\n  SELECT CASE WHEN ht.name = 'Heilbronner Falken' THEN 'Heim' ELSE 'Auswärts' END AS ort,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.home_score ELSE g.away_score END AS tore,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.away_score ELSE g.home_score END AS gegentore\n  FROM games g\n  JOIN teams ht ON ht.id = g.home_team_id\n  JOIN teams at ON at.id = g.away_team_id\n  WHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n    AND (ht.name ILIKE '%Erding%' OR at.name ILIKE '%Erding%')\n    AND g.home_score IS NOT NULL\n)\nSELECT ort, COUNT(*) AS spiele,\n       COUNT(*) FILTER (WHERE tore > gegentore) AS siege,\n       COUNT(*) FILTER (WHERE tore < gegentore) AS niederlagen,\n       SUM(tore) AS tore, SUM(gegentore) AS gegentore\nFROM fg GROUP BY ort"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 19.6,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Bilanz gegen die Erding Gladiators umfasst insgesamt 5 Spiele mit 2 Siegen und 3 Niederlagen. In den 2 Spielen auswärts wurden 5 Tore erzielt und 8 Gegentore kassiert, während in den 3 Spielen zu Hause 14 Tore erzielt und 9 Gegentore kassiert wurden.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 8.4,
+   "fehler": null
+  }
+ },
+ "Wer ist bei den Falken gerade in Form?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Bei den Falken stechen aktuell vor allem zwei heraus:\n\n• Reed Stark ist der Mann der Stunde. Der erst Ende November verpflichtete Stürmer traf am Freitag in Füssen zum 2:2 und legte am Sonntag gegen Stuttgart mit dem 2:2 und dem Siegtor in der 64. Minute gleich nach – zwei Spiele, drei Tore.\n\n• Anton Seewald führt die jüngsten Partien an: In Füssen brachte er die Falken zweimal in Führung, dazu stehen 29 Punkte aus 21 Spielen.\n\n• Frédérik Cabana bleibt der Punktbester der Saison (32 Punkte aus 19 Spielen, 1,68 pro Partie), fehlte aber zuletzt verletzt.\n\n• Ryan Olsen ist mit 1,60 Punkten pro Spiel der effizienteste, Chris Schutz (Plus/Minus 13) und Thomas Gauch (Plus/Minus 21, bester Verteidiger-Wert) sorgen defensiv für Stabilität.\n\n• Florian Mnich hielt sein Team mit mehreren starken Paraden, etwa in doppelter Unterzahl, im Spiel.\n\nKurz: Stark und Seewald sind heiß, Cabana wird als Topscorer schmerzlich vermisst.",
+   "kategorie": "agent",
+   "quellen": [
+    "Reed Stark mit dem Siegtor in der Overtime",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 2)",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 3)",
+    "Oberliga Süd: Spitzenduo punktet, Füssen jubelt nach Krimi, Selb gewinnt Torfestival (Teil 4)"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, position, games_played, goals, assists, points, plus_minus,\n       ROUND(points::numeric / NULLIF(games_played,0), 2) AS \"Punkte pro Spiel\"\nFROM falken_skater_stats\nWHERE season = (SELECT max(season) FROM season_standings WHERE games_played > 0)\n  AND points IS NOT NULL\nORDER BY points DESC NULLS LAST LIMIT 8;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "form",
+       "stark",
+       "tor",
+       "siegtor",
+       "cabana"
+      ],
+      "suchsatz": "Welche Falken-Spieler sind zuletzt in guter Form, Siegtorschützen, starke Leistungen",
+      "seit_tagen": 21,
+      "anzahl": 6
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 18.1,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Heilbronner Falken befinden sich aktuell in einer herausragenden Form. Das Team konnte zuletzt eine beeindruckende Serie von zwölf Siegen in Folge vorweisen, unter anderem mit einem deutlichen 6:1-Sieg gegen die Selber Wölfe [5]. Zuvor hatten die Falken bereits acht Siege in Folge erzielt [2]. In einem weiteren Spiel gelang es der Mannschaft zudem, drei Punkte aus Füssen zu entführen [4].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Heilbronner Falken sind gerettet – Gericht erteilt Oberliga-Lizenz mit Auflagen - STIMME.de (Teil 4)",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Zweifel an Oberliga-Teilnahme der Falken? Was es mit den Gerüchten auf sich hat - STIMME.de",
+    "Dezimierte Falken entführen 3 Punkte vom Kobelhang! (Teil 4)",
+    "Heilbronner Falken gewinnen gegen Selber Wölfe – zwölfter Sieg in Folge - STIMME.de",
+    "Ex-Iserlohner O'Leary übernimmt die Falken | Eishockey NEWS (Teil 3)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.9,
+   "fehler": null
+  }
+ },
+ "Was gibt es Neues bei den Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Das Wichtigste bei den Falken (Stand 06.12.2026):\n\n• Nikolaus-Überraschung: Top-Defender Thomas Gauch hat seinen Vertrag um zwei Jahre bis 2029 verlängert – als erster Spieler der laufenden Kaderplanung, nach der vorangegangenen Verlängerung mit Cheftrainer Jason O’Leary. Der 1,94-m-Hüne kam vor der Saison von den Selber Wölfen, führt mit +21 die Plus/Minus-Wertung an und steht bei 7 Toren und 14 Assists in 19 Spielen.\n\n• Sportlich: Am Nikolaustag gab es einen 3:2-Overtime-Sieg gegen die Stuttgart Rebels. Reed Stark traf in der 64. Minute zum Siegtor und hatte zuvor schon zum 2:2 ausgeglichen, Manuel Nix erzielte das 1:0. Vor 1.781 Zuschauern hielt Florian Mnich die Falken mit starken Paraden im Spiel.\n\n• Personell weiter: Kapitän und Topscorer Frédérik Cabana sowie Erik Němec fehlen weiterhin verletzt, Chris Schutz war nach seinem Ausfall am Freitag in Füssen wieder dabei.\n\n• Frisch verpflichtet: Stürmer Reed Stark (Nummer 81) war erst Ende November mit einem Vertrag bis Saisonende von den Rostock Piranhas gekommen – und hat sich mit seinen beiden Toren sofort empfohlen.\n\nAm Dienstag (08.12., 20:00 Uhr) geht es zu den Erding Gladiators.",
+   "kategorie": "agent",
+   "quellen": [
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029",
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029 (Teil 2)",
+    "Reed Stark mit dem Siegtor in der Overtime",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 2)",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 3)",
+    "So gehen wir ins Spiel gegen die Rebels",
+    "Neuer Stürmer für die HEC Falken: Reed Stark unterschreibt bei den Unterländern"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Gauch",
+       "Vertrag",
+       "verlängern"
+      ],
+      "suchsatz": "Thomas Gauch verlängert Vertrag bei den Heilbronner Falken bis 2029",
+      "seit_tagen": 14,
+      "anzahl": 5
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Stark",
+       "Overtime",
+       "Siegtor",
+       "Rebels"
+      ],
+      "suchsatz": "Reed Stark Siegtor in der Overtime gegen Stuttgart Rebels",
+      "seit_tagen": 14,
+      "anzahl": 5
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 14.0,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Zu den aktuellen Entwicklungen bei den Falken gibt es verschiedene Informationen aus unterschiedlichen Zeiträumen:\n\nIm sportlichen Bereich konnten die Falken zuletzt einen achten Sieg in Folge gegen die Höchstadt Alligators feiern [4]. Zudem wurden acht neue Förderlizenzspieler für die restlichen vier Hauptrundenspiele bekannt gegeben, darunter Spieler vom Mannheimer ERC und aus dem Nachwuchs des Heilbronner EC [5]. Ein weiteres sportliches Highlight war ein Sieg in Füssen, bei dem die Mannschaft drei Punkte entführte [3]. In Bezug auf die Lizenzierung erhielten die Falken nach einem Gerichtsurteil die Zulassung für die Oberliga-Saison, allerdings mit einem Punktabzug von sechs Punkten [6]. Zudem gibt es Berichte über Unzufriedenheit der Fans bezüglich der Transparenz der Geschäftsführung [1].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Falken-Fans erneuern ihre Kritik an der Geschäftsführung und fordern Transparenz - STIMME.de (Teil 4)",
+    "Zweifel an Oberliga-Teilnahme der Falken? Was es mit den Gerüchten auf sich hat - STIMME.de",
+    "Dezimierte Falken entführen 3 Punkte vom Kobelhang! (Teil 4)",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Neue Förderlizenzspieler für unsere Falken! Heilbronner Falken",
+    "Heilbronner Falken sind gerettet – Gericht erteilt Oberliga-Lizenz mit Auflagen - STIMME.de (Teil 4)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 5.2,
+   "fehler": null
+  }
+ },
+ "Wann ist das nächste Spiel?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Das nächste Spiel der Falken ist am Dienstag, 08.12.2026 um 20:00 Uhr bei den Erding Gladiators.\n\nDanach geht es Schlag auf Schlag:\n• Fr 11.12.2026, 19:30 Uhr: Heilbronner Falken – Deggendorfer SC\n• So 13.12.2026, 18:00 Uhr: EHF Passau Black Hawks – Heilbronner Falken\n• Fr 18.12.2026, 19:30 Uhr: Hockey Club Tigers 1985 – Heilbronner Falken\n\nLive-Ticker zum Duell in Erding findest du wie immer in der App.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": "smart",
+   "dauer_s": 7.7,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Das nächste Spiel findet am 08.12.2026 um 20:00 Uhr statt: Erding Gladiators – Heilbronner Falken.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 8.1,
+   "fehler": null
+  }
+ },
+ "Auf welchem Tabellenplatz stehen die Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Die Falken stehen in der laufenden Oberliga-Saison 2026/27 mit 51 Punkten aus 24 Spielen auf Platz 4.\n\n• 1. ESV Kaufbeuren – 62 Punkte\n• 2. Deggendorfer SC – 59 Punkte\n• 3. Tölzer Löwen – 55 Punkte\n• 4. Heilbronner Falken – 51 Punkte (Tore 90:61)\n\nAuf Platz 5 folgt der EC Peiting mit 48 Punkten, die Falken haben also drei Punkte Vorsprung auf den ersten Verfolger.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": "smart",
+   "dauer_s": 3.2,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Falken stehen auf dem Tabellenplatz 4.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 2.8,
+   "fehler": null
+  }
+ },
+ "Wie lief das letzte Spiel?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Am Nikolaustag, Sonntag 06.12., gewannen die Falken ihr Heimspiel gegen die Stuttgart Rebels mit 3:2 nach Verlängerung vor 1.781 Zuschauern.\n\n• Manuel Nix traf im ersten Drittel im ersten Powerplay zum 1:0 (19.)\n• Stuttgarts Topscorer Kalvyn Watson glich aus (22.), Jannik Herm stellte auf 1:2 (25.)\n• Reed Stark antwortete zwei Minuten später zum 2:2, nach Vorlage von Justin Scheck\n• Im Mitteldrittel war Stuttgart das aktivere Team, Florian Mnich hielt seine Mannschaft mit mehreren Paraden im Spiel\n• In der 64. Minute fing Curtis Roach einen Querpass ab, der 2-auf-1-Konter endete mit Starks Siegtor\n\nPersonell fehlten weiterhin Kapitän und Topscorer Freddy Cabana sowie Erik Němec verletzt, Chris Schutz war nach seinem Ausfall am Freitag in Füssen wieder dabei.",
+   "kategorie": "agent",
+   "quellen": [
+    "Reed Stark mit dem Siegtor in der Overtime",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 2)",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 3)",
+    "So gehen wir ins Spiel gegen die Rebels"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Rebels",
+       "Overtime",
+       "Siegtor",
+       "Stark"
+      ],
+      "suchsatz": "Spielbericht Heilbronner Falken gegen Stuttgart Rebels 3:2 nach Overtime",
+      "seit_tagen": 3,
+      "anzahl": 5
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 9.4,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Das letzte Spiel endete mit einem 3:2 Sieg der Heilbronner Falken gegen die Stuttgart Rebels.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 6.3,
+   "fehler": null
+  }
+ },
+ "Wer ist Topscorer der Falken in dieser Saison?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Topscorer der Falken in der laufenden Saison 2026/27 ist Kapitän Frédérik Cabana mit 32 Punkten (11 Tore, 21 Vorlagen) aus 19 Spielen.\n\n• Anton Seewald – 29 Punkte (9 Tore, 20 Assists) in 21 Spielen\n• Tyler Spurgeon – 25 Punkte (11 Tore, 14 Assists) in 24 Spielen\n• Ryan Olsen – 24 Punkte (9 Tore, 15 Assists) in 15 Spielen\n• Chris Schutz – 22 Punkte (10 Tore, 12 Assists) in 23 Spielen\n\nHinweis: Cabana und Olsen haben die wenigsten Spiele bestritten – gemessen an Punkten pro Spiel ist Olsen sogar der produktivste Falken.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, player, points, goals, assists, games_played FROM falken_skater_stats\nWHERE season = (SELECT max(season) FROM season_standings WHERE games_played > 0)\n  AND points IS NOT NULL\nORDER BY points DESC NULLS LAST LIMIT 5;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 5.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Der Topscorer der Falken in dieser Saison ist Frédérik Cabana mit 32 Punkten aus 19 Spielen. Er erzielte dabei 11 Tore und gab 21 Vorlagen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.7,
+   "fehler": null
+  }
+ },
+ "Welche Spieler sind neu im Falken-Kader?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Die Saison 2026/27 ist bei den Falken ein kompletter Neuaufbau nach der Neugründung – der Kader wurde fast völlig neu zusammengestellt. Die auffälligsten Neuen:\n\n• Anton Seewald (Sturm, Nr. 96) – kam im Juni von den Höchstadt Alligators, wo er sechseinhalb Jahre einer der Topscorer war\n• Chris Schutz (LW) – erster Kontingentspieler, Topscorer der Selber Wölfe mit 87 Punkten in 61 Spielen\n• Thomas Gauch (Abwehr) – punktbester Verteidiger der Selber Wölfe, inzwischen bis 2029 verlängert\n• Curtis Roach, Corey Mapes, Jan Pavlu, Pascal Widmann, Malte Krenzlin – neue Defensive um Torhüter Florian Mnich und Franz Jokinen\n• Ryan Olsen (Nr. 94) – hat sich laut STIMME bisher als Verstärkung erwiesen\n• Reed Stark (Nr. 81) – letzter Zugang, kam Ende November von den Rostock Piranhas, Vertrag bis Saisonende; gleich mit Overtime-Siegtor gegen Stuttgart\n\nDazu kamen Justin Scheck, Kevin Dibrov, Erik Němec, Philipp Nuss, Paul Fabian, Manuel Nix, Tyler Spurgeon und aus dem eigenen Nachwuchs Dominik Klein, Erik Michel, Luca Franzese, Maksim Hanzek, Marco Haas, Max Ziergiebel, Raik Wadowski, Tim Brenner, Leon Bauhof und Bernhard Ettwein.",
+   "kategorie": "agent",
+   "quellen": [
+    "Heilbronner Falken verpflichten Anton Seewald – Kader für Oberliga Süd nimmt Form an - STIMME.de (Teil 2)",
+    "Nächste Verstärkung für die Offensive: Anton Seewald wechselt zu den HEC Falken Heilbronner Falken",
+    "Offensives Ausrufezeichen: HEC Falken verpflichten Top-Stürmer Chris Schutz Heilbronner Falken",
+    "Offensives Ausrufezeichen: HEC Falken verpflichten Top-Stürmer Chris Schutz Heilbronner Falken (Teil 2)",
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029",
+    "Ryan Olsen hat sich bei Heilbronner EC Falken bisher als Verstärkung erwiesen - STIMME.de",
+    "Neuer Stürmer für die HEC Falken: Reed Stark unterschreibt bei den Unterländern",
+    "Neuer Stürmer für die HEC Falken: Reed Stark unterschreibt bei den Unterländern (Teil 2)"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH kommend AS (\n  SELECT s.label FROM games g JOIN seasons s ON s.id = g.season_id\n  WHERE g.home_score IS NULL AND g.date > now() ORDER BY g.date LIMIT 1\n), vorher AS (\n  SELECT max(s.label) AS label FROM seasons s\n  WHERE EXISTS (SELECT 1 FROM games g WHERE g.season_id = s.id AND g.home_score IS NOT NULL)\n    AND NOT EXISTS (SELECT 1 FROM games g WHERE g.season_id = s.id\n                    AND g.home_score IS NULL AND g.date > now())\n)\nSELECT f.player, f.position, f.nation, f.jersey_number\nFROM falken_skater_stats f, kommend\nWHERE f.season = kommend.label\n  AND f.player NOT IN (SELECT player FROM falken_skater_stats, vorher\n                       WHERE season = vorher.label)\nORDER BY f.player;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT DISTINCT season FROM falken_skater_stats ORDER BY season DESC LIMIT 6;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Neuzugang",
+       "Verstärkung",
+       "Zugang",
+       "Kader"
+      ],
+      "suchsatz": "Neuzugänge der Falken für die Saison 2026/27",
+      "anzahl": 6
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, position, games_played, goals, assists, points FROM falken_skater_stats\nWHERE season = '2025/26' AND points IS NOT NULL ORDER BY points DESC NULLS LAST LIMIT 15;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 6,
+      "stichworte": [
+       "Sturm",
+       "Verteidigung",
+       "verpflichten",
+       "Stürmer",
+       "Defender"
+      ],
+      "suchsatz": "Falken verpflichten Spieler für die Saison 2026/27 Neuzugänge Verteidigung Sturm",
+      "seit_tagen": 220
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 21.4,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die neuen Spieler im Falken-Kader sind Anton Seewald, Bernhard Ettwein, Chris Schutz, Corey Mapes, Curtis Roach, Dominik Klein, Erik Michel, Erik Němec, Frédérik Cabana, Jan Pavlu, Justin Scheck, Kevin Dibrov, Leon Bauhof, Luca Franzese, Maksim Hanzek, Malte Krenzlin, Manuel Nix, Marco Haas, Max Ziergiebel, Pascal Widmann, Paul Fabian, Philipp Nuss, Raik Wadowski, Reed Stark, Ryan Olsen, Sebastian Hon, Thomas Gauch, Tim Brenner und Tyler Spurgeon.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 8.8,
+   "fehler": null
+  }
+ },
+ "Wer war in der letzten Saison der beste Scorer der Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Bester Scorer der vergangenen Saison 2025/26 war Calder Anderson mit 68 Punkten (30 Tore, 38 Vorlagen) in 48 Spielen – klar vor Frederik Cabana mit 57 Punkten (27 Tore, 30 Assists) in 46 Spielen.\n\n• Nolan Ritchie: 55 Punkte (25 Tore, 30 Assists) in nur 31 Spielen\n• Thore Weyrauch: 54 Punkte (16 Tore, 38 Assists) – bester Vorlagengeber\n• Niklas Jentsch: 49 Punkte (25 Tore, 24 Assists)",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, player, points, goals, assists, games_played FROM falken_skater_stats\nWHERE season = (\n  SELECT max(s.label) FROM seasons s\n  WHERE EXISTS (SELECT 1 FROM games g WHERE g.season_id = s.id AND g.home_score IS NOT NULL)\n    AND NOT EXISTS (SELECT 1 FROM games g WHERE g.season_id = s.id\n                    AND g.home_score IS NULL AND g.date > now())\n)\nAND points IS NOT NULL\nORDER BY points DESC NULLS LAST LIMIT 5;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 10.7,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "In der Saison 2025/26 war Calder Anderson mit 68 Punkten der beste Scorer der Falken. Er erzielte dabei 30 Tore und gab 38 Vorlagen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.8,
+   "fehler": null
+  }
+ },
+ "Wer ist der Rekordtorschütze der Heilbronner Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Rekordtorschütze der Heilbronner Falken ist Justin Kirsch mit 139 Toren in sechs erfassten Saisons, dazu 120 Vorlagen und 259 Punkte insgesamt.\n\nDie Verfolger in den erfassten Saisons seit 2013/14:\n• Stefan Della Rovere – 75 Tore (4 Saisons)\n• Niklas Jentsch – 66 Tore (2 Saisons)\n• Frédérik Cabana – 64 Tore (4 Saisons)\n• Kevin Lavallée – 57 Tore (3 Saisons)\n\nWichtiger Hinweis: Die Spielerstatistik ist nur ab der Saison 2013/14 erfasst, ältere Rekorde tauchen hier nicht auf.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, SUM(goals) AS \"Tore gesamt\", SUM(assists) AS \"Vorlagen\", SUM(points) AS \"Punkte gesamt\", COUNT(DISTINCT season) AS \"Saisons\"\nFROM falken_skater_stats\nWHERE goals IS NOT NULL\nGROUP BY player\nORDER BY \"Tore gesamt\" DESC NULLS LAST LIMIT 5;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 5.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Der Rekordtorschütze der Heilbronner Falken ist Justin Kirsch mit 139 Toren.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.6,
+   "fehler": null
+  }
+ },
+ "Was war das denkwürdigste Spiel gegen Kaufbeuren?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Das denkwürdigste Duell ist für mich die Playdown-Serie 2013/14 gegen den ESV Kaufbeuren – rein von der Dramatik her schlägt das nichts.\n\n• Serie über sieben Spiele: Die Falken setzten sich mit 4:3 Siegen durch und hielten die Klasse.\n• Vier der sieben Partien gingen in die Overtime, drei davon mit Heimsieg, dazu ein 5:4 am 17.05.2014 in Kaufbeuren.\n• Am 20.05.2014 fiel die Entscheidung erneut in der Verlängerung, 5:4 für Heilbronner Eis.\n\nWeitere Marksteine in den erfassten Saisons seit 1980/81:\n\n•torreichste Partie: 8:5 für die Falken am 08.11.2011 in Kaufbeuren.\n• Höchster Heimsieg: 8:2 am 16.01.2015.\n• Die bittere Gegenseite: 1:8 am 03.03.2023 in Kaufbeuren, dazu die Playdown-Niederlagen 2014/15 (2:4) und 2015/16 (3:4).\n\nAktuell trifft Kaufbeuren als Tabellenführer auf Platz vier der Falken; das letzte Aufeinandertreffen am 24.11.2026 ging 2:5 weg, ohne Gauch, Němec und Scheck.",
+   "kategorie": "agent",
+   "quellen": [
+    "Keine Punkte im Allgäu: Falken verlieren in Kaufbeuren",
+    "Keine Punkte im Allgäu: Falken verlieren in Kaufbeuren (Teil 4)"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT ta.name AS team_a, tb.name AS team_b, s.label AS saison, ps.round, ps.wins_a, ps.wins_b, wt.name AS sieger\nFROM playoff_series ps\nJOIN teams ta ON ta.id = ps.team_a_id\nJOIN teams tb ON tb.id = ps.team_b_id\nLEFT JOIN teams wt ON wt.id = ps.winner_team_id\nJOIN seasons s ON s.id = ps.season_id\nWHERE ('Heilbronner Falken' IN (ta.name, tb.name))\n  AND ('Kaufbeuren' IN (ta.name, tb.name) OR 'Allgäu' IN (ta.name, tb.name));"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT s.label AS saison, to_char(g.date,'DD.MM.YYYY') AS datum,\n       CASE g.game_type WHEN 'playoff' THEN 'Playoff' WHEN 'playdown' THEN 'Playdown' ELSE 'Hauptrunde' END AS spieltyp,\n       ht.name AS heim, at.name AS gaest, g.home_score, g.away_score, g.overtime, g.shootout\nFROM games g\nJOIN teams ht ON ht.id = g.home_team_id\nJOIN teams at ON at.id = g.away_team_id\nJOIN seasons s ON s.id = g.season_id\nWHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n  AND (ht.name ILIKE '%Kaufbeuren%' OR at.name ILIKE '%Kaufbeuren%')\n  AND g.home_score IS NOT NULL\n  AND (g.home_score + g.away_score >= 8 OR g.game_type IN ('playoff','playdown'))\nORDER BY (g.home_score + g.away_score) DESC NULLS LAST LIMIT 12;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT ta.name AS team_a, tb.name AS team_b, s.label AS saison, ps.round, ps.wins_a, ps.wins_b, wt.name AS sieger\nFROM playoff_series ps\nJOIN teams ta ON ta.id = ps.team_a_id\nJOIN teams tb ON tb.id = ps.team_b_id\nLEFT JOIN teams wt ON wt.id = ps.winner_team_id\nJOIN seasons s ON s.id = ps.season_id\nWHERE (ta.name ILIKE '%Heilbronner%' OR tb.name ILIKE '%Heilbronner%')\n  AND (ta.name ILIKE '%Kaufbeuren%' OR tb.name ILIKE '%Kaufbeuren%');"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH d AS (\n  SELECT s.label AS saison, g.date, ht.name AS heim, at.name AS gaest, g.home_score, g.away_score, g.overtime, g.game_type\n  FROM games g\n  JOIN teams ht ON ht.id = g.home_team_id\n  JOIN teams at ON at.id = g.away_team_id\n  JOIN seasons s ON s.id = g.season_id\n  WHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n    AND (ht.name ILIKE '%Kaufbeuren%' OR at.name ILIKE '%Kaufbeuren%')\n    AND g.home_score IS NOT NULL AND g.game_type = 'playdown'\n)\nSELECT saison, to_char(date,'DD.MM.YYYY') AS datum, heim, gaest, home_score, away_score, overtime FROM d\nWHERE saison IN ('2013/14','2014/15') ORDER BY saison, date;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Kaufbeuren",
+       "Playdown",
+       "Entscheidung"
+      ],
+      "suchsatz": "Denkwürdiges Spiel der Falken gegen Kaufbeuren, Playdown-Entscheidung, Overtime",
+      "anzahl": 5
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 28.7,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, welches Spiel gegen Kaufbeuren als das „denkwürdigste“ eingestuft wird. Es wird lediglich erwähnt, dass die Falken am 24. November ein Auswärtsspiel beim ESV Kaufbeuren bestreiten [1] und dass Kaufbeuren als Tabellenzweiter ein wichtiger Gegner ist [1]. Weitere Details zu vergangenen Partien gegen Kaufbeuren oder deren emotionaler Bedeutung gehen aus den Texten nicht hervor.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Drei Spiele in sechs Tagen",
+    "Oberliga Süd: Spitzentrio erfolgreich, Heilbronn unterliegt Selb, Füssen ...",
+    "Heilbronner Falken siegen in der Overtime mit 2:1 und erreichen Viertelfinale Heilbronner Falken (Teil 3)",
+    "Leon Bauhof wird ein Käthchenstädter",
+    "Nach Playoff-Aus: Worauf es bei den Heilbronner Falken ... (Teil 3)",
+    "Letztes Spiel der Heilbronner Falken: Wer über das Saisonende hinaus Vertrag hat - STIMME.de"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.1,
+   "fehler": null
+  }
+ },
+ "Worauf müssen die Falken am Dienstag gegen Erding achten?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Am Dienstag (20:00 Uhr) geht's zu den Erding Gladiators – ein Gegner, der zuletzt selbst in die Verlängerung musste: Gegen Peiting setzten sich die Gladiators am Freitag erst in der Overtime durch. Worauf es ankommt:\n\n• Personal: Kapitän und Topscorer Frédérik Cabana sowie Erik Němec fehlen weiter verletzt, dazu der langzeitverletzte Paul Fabian. Stand Freitag war nur einer von drei Kontingentspielern einsatzbereit – die Breite der Stürmerreihen ist das Thema. Chris Schutz war am Sonntag immerhin zurück.\n\n• Powerplay nutzen: Die 5-gegen-3-Überzahl in Füssen blieb von Ungenauigkeiten geprägt und brachte fast nichts ein. Gegen ein Team auf Augenhöhe kostet das Punkte.\n\n• Späte Gegentore abstellen: In Füssen kassierten die Falken den entscheidenden Treffer in letzter Sekunde, beide letzten Spiele gingen in die Overtime.\n\n• Abschlussqualität: Gegen Stuttgart agierte man lange „nicht zwingend genug“ vor dem Tor – trotz 90 erzielten Saisontoren.\n\n• Auswärts in Erding ist history-mäßig machbar: Das Hinspiel am 25.10.2026 gewann Heilbronn 5:0, auch im Dezember 2025 gab es dort eine 4:5-Niederlage nach 3:1-Führung 2025.\n\nPersonell entscheidet sich kurzfristig, wer neben Florian Mnich ins Tor darf – die Aufstellung für Dienstag lag mir noch nicht vor.",
+   "kategorie": "agent",
+   "quellen": [
+    "Oberliga Süd: Spitzenduo punktet, Füssen jubelt nach Krimi, Selb gewinnt Torfestival",
+    "Last-Second-Schock im Allgäu! Falken lassen in Füssen zwei Punkte liegen",
+    "Reed Stark mit dem Siegtor in der Overtime"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT ht.name AS home_team, at.name AS away_team, g.home_score, g.away_score, g.overtime, to_char(g.date, 'DD.MM.YYYY') AS datum\nFROM games g\nJOIN teams ht ON ht.id = g.home_team_id\nJOIN teams at ON at.id = g.away_team_id\nWHERE g.home_score IS NOT NULL\n  AND (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n  AND (ht.name ILIKE '%Erding%' OR at.name ILIKE '%Erding%')\nORDER BY g.date DESC LIMIT 6;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Erding",
+       "Gladiators",
+       "Aufstellung",
+       "Ausfall",
+       "verletz"
+      ],
+      "suchsatz": "So gehen wir ins Spiel gegen die Erding Gladiators, Personalsituation und Schlüsselaspekten",
+      "seit_tagen": 14,
+      "anzahl": 6
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, player, games_played, goals, assists, points, plus_minus, pim\nFROM falken_skater_stats\nWHERE season = '2026/27' AND points IS NOT NULL\nORDER BY points DESC NULLS LAST LIMIT 8;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 5,
+      "seit_tagen": 10,
+      "stichworte": [
+       "Erding",
+       "Gladiators",
+       "Auswärtsspiel",
+       "Dienstag"
+      ],
+      "suchsatz": "Vorschau Auswärtsspiel am Dienstag in Erding, So gehen wir ins Spiel gegen Erding"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 25.5,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, worauf die Falken am Dienstag gegen Erding achten müssen. Die Dokumente befassen sich stattdessen mit Themen wie der Mietvertragsverhandlung für die Eishalle [1], Vertragsverlängerungen [2], Spielen gegen die Black Hawks aus Passau [3] oder dem Rückzug von Franz Böllinger [4]. Da kein Bezug zu einem Spiel gegen Erding in den Texten existiert, kann die Frage nicht beantwortet werden.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Zweifel an Oberliga-Teilnahme der Falken? Was es mit den Gerüchten auf sich hat - STIMME.de",
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029 (Teil 3)",
+    "Dezimierte Falken entführen 3 Punkte vom Kobelhang! (Teil 4)",
+    "Heilbronner Falken vor Führungswechsel: Franz Böllinger kündigt Rückzug an - STIMME.de",
+    "Clevere Falken erobern die Zugspitze! (Teil 2)",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.2,
+   "fehler": null
+  }
+ },
+ "Wer sind die größten Spieler der Falken-Geschichte?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Größen der Falken-Geschichte – bezogen auf den erfassten Datenbestand (Spielerstatistik seit 2013/14), in zwei Kategorien:\n\n• Justin Kirsch – die Falken-Legende schlechthin: 259 Punkte, 139 Tore und 293 Spiele in sechs Saisons, mit Abstand meiste Punkte und meiste Tore.\n• Corey Mapes – das Dauerfeuer: 405 Spiele und neun Saisons im Falken-Trikot, dazu 134 Punkte als Verteidiger.\n• Stefan Della Rovere – 168 Punkte in vier Saisons, einer der produktivsten Stürmer der jüngeren Ära.\n• Dylan Wruck – 166 Punkte in nur zwei Saisons, dazu die drittbeste Einzelsaison der Historie mit 88 Punkten (2019/20).\n• Frédérik Cabana – 163 Punkte in vier Saisons, aktuell mit 32 Punkten aus 19 Spielen bester Falken-Scorer der laufenden Spielzeit.\n• Torhüter: Patrick Berger hält den besten Gegentorschnitt der erfassten Zeit – 2,34 bei 91,4 Prozent Fangquote in 2023/24.\n\nBei den Einzelsaisons ragen Pontus Wernerson Libäck (90 Punkte 2023/24), sein Bruder Linus (89) und Nolan Ritchie (84 Punkte, 38 Tore in 2024/25) heraus.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, season, points, goals, assists, games_played FROM falken_skater_stats WHERE points IS NOT NULL ORDER BY points DESC NULLS LAST LIMIT 8;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, SUM(points) AS \"Punkte gesamt\", SUM(goals) AS \"Tore gesamt\", SUM(assists) AS \"Assists gesamt\", SUM(games_played) AS \"Spiele gesamt\", COUNT(DISTINCT season) AS \"Saisons\" FROM falken_skater_stats WHERE points IS NOT NULL GROUP BY player ORDER BY \"Punkte gesamt\" DESC NULLS LAST LIMIT 8;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT goalie, season, games_played, wins, gaa, save_pct, shutouts FROM falken_goalie_stats WHERE gaa IS NOT NULL AND games_played >= 15 ORDER BY gaa ASC NULLS LAST LIMIT 5;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 14.4,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, wer die größten Spieler in der gesamten Geschichte der Heilbronner Falken sind. Es werden lediglich aktuelle Spieler wie Kapitän Frédérik Cabana [2, 5], Tyler Spurgeon [3, 4], Dean Döge [2] oder Leon Gromov [5] erwähnt. Da die Quellen keine historischen Vergleiche oder Rankings zulassen, kann diese Frage nicht beantwortet werden.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Letztes Spiel der Heilbronner Falken: Wer über das Saisonende hinaus Vertrag hat - STIMME.de",
+    "HEC Falken verlieren gegen die HC Tigers",
+    "Gauch-Doppelpack bringt Falken auf die Siegerstraße (Teil 5)",
+    "Gauch-Doppelpack bringt Falken auf die Siegerstraße (Teil 5)",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Nach Playoff-Aus gegen Hannover: So geht's bei den Heilbronner Falken 2025/2026 weiter - STIMME.de (Teil 2)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.9,
+   "fehler": null
+  }
+ },
+ "Wie lief das letzte Duell gegen Deggendorf?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Das letzte Duell gegen Deggendorf fand am 18.09.2026 zum Saisonauftakt in der Hitzkopfarena statt und endete 2:1 n.P. für den Deggendorfer SC.\n\n• Früh führte Heilbronn überraschend: Sebastian Hon traf in der 8. Minute nach Vorarbeit von Luca Franzese und Frédérik Cabana zum 0:1.\n• Deggendorf war klar überlegen (allein 14:4 Schüsse im Mittelabschnitt), scheiterte aber immer wieder an Florian Mnich,.\n• In der 53. Minute fiel das 1:1, danach blieb es in der Verlängerung beim Remis – ein vermeintlicher Siegtreffer von Chris Schutz wurde wegen eines vorangegangenen Fouls aberkannt, Curtis Roach musste auf die Bank.\n• Im Penaltyschießen entschied Zachary Kaiser für Deggendorf.\n\nPersonell fehlte Anton Seewald gesperrt (drei Spiele), Luca Franzese kam per Förderlizenz aus Bietigheim. Immerhin: ein Punkt blieb hängen. Das Rückspiel ist schon am Freitag, 11.12.2026 um 19:30 Uhr in Heilbronn.",
+   "kategorie": "agent",
+   "quellen": [
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen",
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen (Teil 3)",
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen (Teil 4)",
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen (Teil 5)"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT to_char(g.date, 'DD.MM.YYYY') AS datum,\n       CASE g.game_type WHEN 'playoff' THEN 'Playoff' ELSE 'Hauptrunde' END AS spieltyp,\n       ht.name AS heim, at.name AS gast, g.home_score, g.away_score, g.overtime, g.shootout\nFROM games g\nJOIN teams ht ON ht.id = g.home_team_id\nJOIN teams at ON at.id = g.away_team_id\nWHERE g.home_score IS NOT NULL\n  AND (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n  AND (ht.name ILIKE '%Deggendorf%' OR at.name ILIKE '%Deggendorf%')\nORDER BY g.date DESC NULLS LAST LIMIT 5;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Deggendorf",
+       "Penalty",
+       "schießen"
+      ],
+      "suchsatz": "Spielbericht Deggendorfer SC gegen Heilbronner Falken 2:1 nach Penaltyschießen",
+      "seit_tagen": 120
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 18.4,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Im letzten dokumentierten Duell gewannen die Heilbronner Falken ein torreiches Spitzenspiel mit 7:4 gegen Deggendorf [1]. In diesem Spiel konnte Deggendorf das Spiel zeitweise ausgleichen, während die Falken Schwierigkeiten hatten, klare Chancen zu nutzen [1]. Ein wichtiger Moment war das 1:1 in der zweiten Runde, das durch Just nach einem Fehler der Gäste erzielt wurde [1].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Falken gewinnen torreiches Spitzenspiel - 7:4 gegen Deggendorf Heilbronner Falken (Teil 2)",
+    "Gegnervorschau: Anspruchsvoller Auftakt in die Hauptrunde",
+    "Oberliga Süd: Spitzentrio erfolgreich, Heilbronn unterliegt Selb, Füssen ...",
+    "Gegnervorschau: Drei Spiele an einem Wochenende (Teil 2)",
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen (Teil 4)",
+    "Keine Punkte im Allgäu: Falken verlieren in Kaufbeuren (Teil 5)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.9,
+   "fehler": null
+  }
+ },
+ "Wer ist der Trainer der Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Cheftrainer der Heilbronner Falken ist Jason O'Leary. Er hat das Amt zur laufenden Saison 2026/27 angetreten (Vertrag bis 31.05.2027).",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT c.name, ct.role, ct.start_date, ct.end_date\nFROM coach_tenures ct\nJOIN coaches c ON c.id = ct.coach_id\nJOIN teams t ON t.id = ct.team_id\nJOIN seasons s ON ct.start_date <= s.end_date AND ct.end_date >= s.start_date\nWHERE t.name = 'Heilbronner Falken' AND s.label = '2026/27'\nORDER BY ct.start_date DESC;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 4.2,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Der Trainer der Falken ist Jason O'Leary (Headcoach).",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 6.1,
+   "fehler": null
+  }
+ },
+ "Mit wem haben die Falken zuletzt verlängert?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Zuletzt haben die Falken am 06.12.2026 mit Thomas Gauch verlängert – der Verteidiger bindet sich um zwei weitere Jahre bis 2029 an den Verein. Die Verkündung kam als „Nikolausüberraschung\" beim Heimspiel gegen die Stuttgart Rebels.\n\nEin paar Details:\n• Der 1,94 m große, in Mannheim geborene Linksschütze kam vor der Saison von den Selber Wölfen und ist mit 7 Toren und 14 Assists in 19 Spielen der punktbester Verteidiger der Falken.\n• Er führt zudem die Plus/Minus-Wertung der Mannschaft mit +21 deutlich an.\n• Geschäftsführer Kai Sellers lobte ihn als Führungsspieler, der menschlich und sportlich genau ins Team passe.\n\nDavor hatte bereits Cheftrainer Jason O'Leary am 16.11.2026 seinen Vertrag um zwei Jahre bis 2029 verlängert.",
+   "kategorie": "agent",
+   "quellen": [
+    "Nikolausüberraschung: Erster Spieler verlängert bei HEC Falken seinen Vertrag - STIMME.de",
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029",
+    "HEC Falken verlängern mit Top-Defender Thomas Gauch bis 2029 (Teil 2)",
+    "HEC Falken verlängern mit Cheftrainer Jason O‘Leary"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "verlänger",
+       "Vertrag"
+      ],
+      "suchsatz": "Falken verlängern Vertrag mit Spieler",
+      "seit_tagen": 30,
+      "anzahl": 5
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 8.2,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Falken haben zuletzt mit Jason O'Leary verlängert, dessen Vertrag in der Saison 2026/27 vom 2026-08-01 bis zum 2027-05-31 läuft.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 5.8,
+   "fehler": null
+  }
+ },
+ "Wie viele Tore hat Ryan Olsen diese Saison geschossen?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Ryan Olsen hat in dieser Saison (2026/27) 9 Tore geschossen. In 15 Einsätzen kommen 15 Vorlagen dazu, insgesamt also 24 Punkte – das ist aktuell Rang vier der Falken-Scorerliste.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, player, games_played, goals, assists, points FROM falken_skater_stats WHERE similarity(player, 'Ryan Olsen') > 0.3 AND season = (SELECT max(season) FROM season_standings WHERE games_played > 0) ORDER BY season DESC;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 3.6,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Ryan Olsen hat in der Saison 2026/27 9 Tore geschossen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.1,
+   "fehler": null
+  }
+ },
+ "Was ist 2026 mit der Insolvenz der Falken passiert?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Die Insolvenz 2026 in chronologischer Reihenfolge:\n\n• Ende Januar 2026 meldeten die Heilbronner Falken Insolvenz an – laut Berichten vom 27./29.01., weil zu befürchten stand, dass sämtliche Einkünfte umgehend gepfändet werden. Der Spielbetrieb sollte dennoch gesichert bleiben.\n\n• Zum vorläufigen Insolvenzverwalter wurde der Fachanwalt für Insolvenz- und Sanierungsrecht Dr. Peter Roeger von PLUTA bestellt, der zwei Jahre zuvor bereits die Bayreuth Tigers saniert hatte.\n\n• Anfang Februar war der Spielbetrieb vorerst gesichert, und die Verwaltung startete einen Investorenprozess, begleitet von der Beratung CF Consilio Forte; erste Spielerabgänge standen fest.\n\n• Am 01.03.2026 wurde das Insolvenzverfahren eröffnet. Roeger lag im Zeitplan und hielt sowohl eine Insolvenzplanlösung als auch einen Asset Deal für möglich; im Umlauf war eine Kaufpreissumme von 300.000 Euro, die er nicht bestätigte.\n\n• Am 19.03.2026 war es so weit: Im Rahmen eines Asset Deals veräußerte Roeger die immateriellen Vermögenswerte an eine neue GmbH unter Führung des Heilbronner EC (Eisbären) – damit war das Oberliga-Eishockey am Standort gesichert.\n\n• Die neue GmbH tritt als „Heilbronner Eishockeyclub Falken“ in der Oberliga Süd an, Name und Logo blieben erhalten; Geschäftsführer ist Kai Sellers, der auch die Eisbären im Amateur-Bereich weiterführt.\n\nInsgesamt vergingen nur rund zwei Monate bis zur neuen GmbH. Sportisch scheint das gut getan zu haben: Die Falken stehen aktuell auf Platz 4 der Oberliga Süd und haben zuletzt mit Thomas Gauch bis 2029 verlängert.",
+   "kategorie": "agent",
+   "quellen": [
+    "Insolvenz bei Heilbronner Falken – Sanierungsexperte übernimmt das Ruder - STIMME.de (Teil 2)",
+    "Eishockey-Oberliga S&uuml;d - Heilbronner Falken: Hilft jetzt der Stammverein? (Teil 2)",
+    "Insolvenz bei den Heilbronner Falken: Spielbetrieb soll gesichert werden - STIMME.de (Teil 4)",
+    "Insolvenzverwaltung der Heilbronner Falken auf Investorensuche – Erste Spielerabgänge sicher - Eishockey NEWS",
+    "Insolvenz der Heilbronner Falken: Wie können Gläubiger ihre Forderungen anmelden? - STIMME.de",
+    "Insolvenz der Heilbronner Falken",
+    "Insolvenz der Heilbronner Falken (Teil 2)",
+    "Oberliga-Eishockey am Standort Heilbronn gesichert – Neue GmbH unter Leitung des Heilbronner EC führt Spielbetrieb fort - Eishockey NEWS",
+    "Oberliga-Eishockey am Standort Heilbronn gesichert – Neue GmbH unter Leitung des Heilbronner EC führt Spielbetrieb fort - Eishockey NEWS (Teil 2)",
+    "Oberliga-Eishockey am Standort Heilbronn gesichert – Neue GmbH unter Leitung des Heilbronner EC führt Spielbetrieb fort - Eishockey NEWS (Teil 3)",
+    "Löwen empfangen Falken: Kammerer kündigt „Highlight-Spiel\" an (Teil 2)"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Insolvenz",
+       "Falken",
+       "Verfahren",
+       "Zukunft",
+       "Verein"
+      ],
+      "suchsatz": "Insolvenz der Heilbronner Falken 2026 und wie es weiterging",
+      "anzahl": 8
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 8,
+      "seit_tagen": 200,
+      "stichworte": [
+       "Insolvenz",
+       "Investor",
+       "Fortführung",
+       "Rettung",
+       "Stammverein"
+      ],
+      "suchsatz": "Wie ging die Insolvenz der Falken 2026 aus, Investor gefunden, Spielbetrieb fortgeführt"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 8,
+      "seit_tagen": 280,
+      "stichworte": [
+       "Insolvenzplan",
+       "abgeschlossen",
+       "übernommen",
+       "GmbH",
+       "Neugründung"
+      ],
+      "suchsatz": "Insolvenzverfahren der Falken abgewickelt, neuer Gesellschafter, Spielbetrieb gesichert, Lizenz"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 25.5,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Am 29. Januar 2026 stellte die Heilbronner Falken GmbH & Co. KG einen Insolvenzantrag, nachdem das Amtsgericht Heilbronn am 28. Januar die vorläufige Insolvenzverwaltung anordnete [3, 4]. Grund für den Antrag waren Zahlungsschwierigkeiten [4]. Peter Roeger von der PLUTA Rechtsanwalts GmbH wurde als vorläufiger Insolvenzverwalter bestellt [3, 4]. Während der Spielbetrieb zunächst gesichert wurde und die Verwaltung nach einem Investor suchte, wurde im März 2026 bekanntgegeben, dass die Falken in der nächsten Saison in der Oberliga weiterspielen können [5, 6].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Insolvenz bei den Heilbronner Falken: Spielbetrieb soll gesichert werden (Teil 4)",
+    "Insolvenz bei den Heilbronner Falken: Spielbetrieb soll gesichert werden - STIMME.de (Teil 4)",
+    "Heilbronner Falken stellen Insolvenzantrag.",
+    "Vorläufiger Insolvenzverwalter der Heilbronner Falken steht fest",
+    "Insolvenzverwaltung der Heilbronner Falken auf Investorensuche – Erste Spielerabgänge sicher - Eishockey NEWS",
+    "Rettung für die Falken: Profi-Eishockey in Heilbronn geht weiter (Teil 2)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 5.8,
+   "fehler": null
+  }
+ },
+ "In welcher Liga spielten die Falken 2022/23 und auf welchem Platz?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "In der Saison 2022/23 spielten die Heilbronner Falken in der DEL2, der zweithöchsten deutschen Spielklasse. Am Ende der Hauptrunde stand Platz 12 zu Buche – bei 64 Punkten und einem Torverhältnis von 160:179.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, league, final_rank, points, goals_for, goals_against FROM season_standings WHERE team = 'Heilbronner Falken' AND season = '2022/23';"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 3.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "In der Saison 2022/23 spielten die Falken in der DEL2 auf dem 12. Platz.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.0,
+   "fehler": null
+  }
+ },
+ "Wer ist der beste Torhüter der Falken diese Saison?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "In der laufenden Saison 2026/27 ist Florian Mnich die klare Nummer 1 im Tor der Heilbronner Falken. Er stand in den letzten beiden Spielen gegen Füssen und Stuttgart von Beginn an zwischen den Pfosten.\n\nDie Datenbank weist für die aktuelle Spielzeit noch keine statistischen Werte (wie Gegentorschnitt oder Fangquote) für die Torhüter aus. Die letzten vollständigen Daten stammen aus der Vorsaison 2025/26: Dort war Patrick Berger mit 32 Einsätzen, einem Gegentorschnitt von 2,66 und einer Fangquote von 91,6 Prozent der beste Goalie, gefolgt von Franz Jokinen (22 Spiele, GAA 3,55, Fangquote 88,4 Prozent).\n\nAktuell ist also Florian Mnich der Stammtorhüter, während Franz Jokinen die Rolle des Backups übernimmt.",
+   "kategorie": "agent",
+   "quellen": [
+    "So gehen wir ins Spiel gegen die Rebels",
+    "Unser Line-up für das Auswärtsspiel beim EV Füssen steht!"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, goalie, games_played, wins, losses, gaa, save_pct, shutouts\nFROM falken_goalie_stats\nWHERE season = (SELECT max(season) FROM season_standings WHERE games_played > 0)\nORDER BY games_played DESC NULLS LAST;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT DISTINCT season FROM falken_goalie_stats ORDER BY season DESC LIMIT 5;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, goalie, games_played, wins, losses, gaa, save_pct, shutouts\nFROM falken_goalie_stats\nWHERE season = '2025/26'\nORDER BY games_played DESC NULLS LAST;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Torhüter",
+       "Goalie",
+       "Berger"
+      ],
+      "suchsatz": "Torhüter der Heilbronner Falken in der Saison 2026/27, Aufstellung Goalie",
+      "seit_tagen": 30
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 19.9,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Basierend auf den vorliegenden Quellen kann die Frage nach dem besten Torhüter der Falken in dieser Saison nicht beantwortet werden. Die Quellen enthalten lediglich Informationen darüber, dass Patrick Berger in einem Topspiel gegen den ECDC Memmingen im Tor stand [1]. Es werden keine statistischen Vergleiche oder Leistungsdaten bereitgestellt, die eine Bestimmung des besten Torhüters ermöglichen würden.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Beste Saisonleistung: Falken triumphieren am Hühnerberg Heilbronner Falken",
+    "Letztes Spiel der Heilbronner Falken: Wer über das Saisonende hinaus Vertrag hat - STIMME.de",
+    "Endspurt beim Frühbucher-Rabatt – nur noch bis morgen! (Teil 3)",
+    "Heilbronner Falken haben Heimrecht in den Playoffs – mit einer Ausnahme - STIMME.de (Teil 3)",
+    "Falken verpflichten Stürmer Robin Just Heilbronner Falken (Teil 2)",
+    "Heilbronner Falken erhalten Oberliga-Lizenz: Eishockey-Szene reagiert emotional - STIMME.de (Teil 4)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 6.3,
+   "fehler": null
+  }
+ },
+ "Wie viele Heimspiele haben die Falken diese Saison gewonnen?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "In dieser Saison (Oberliga Süd 2026/27) haben die Falken 10 von 12 Heimspielen gewonnen – eine starke Quote von rund 83 Prozent. Aktuell stehen sie mit 51 Punkten auf Platz 4 der Tabelle. Das nächste Heimspiel ist am Freitag, 11.12. um 19:30 Uhr gegen den Deggendorfer SC.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH fg AS (\n  SELECT CASE WHEN ht.name = 'Heilbronner Falken' THEN g.home_score ELSE g.away_score END AS tore,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.away_score ELSE g.home_score END AS gegentore\n  FROM games g\n  JOIN teams ht ON ht.id = g.home_team_id\n  JOIN teams at ON at.id = g.away_team_id\n  WHERE (ht.name = 'Heilbronner Falken' OR at.name = 'Heilbronner Falken')\n    AND g.home_score IS NOT NULL\n    AND g.date >= date '2026-09-01'\n)\nSELECT COUNT(*) AS heimspiele,\n       COUNT(*) FILTER (WHERE tore > gegentore) AS siege,\n       SUM(tore) AS tore, SUM(gegentore) AS gegentore\nFROM fg WHERE tore IS NOT NULL;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "WITH fg AS (\n  SELECT ht.name AS heim, at.name AS gast,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.home_score ELSE g.away_score END AS tore,\n         CASE WHEN ht.name = 'Heilbronner Falken' THEN g.away_score ELSE g.home_score END AS gegentore\n  FROM games g\n  JOIN teams ht ON ht.id = g.home_team_id\n  JOIN teams at ON at.id = g.away_team_id\n  WHERE (ht.name = 'Heilbronner Falken' OR at.name = 'Heilbronner Falken')\n    AND g.home_score IS NOT NULL AND g.date >= date '2026-09-01'\n)\nSELECT COUNT(*) AS heimspiele,\n       COUNT(*) FILTER (WHERE tore > gegentore) AS siege\nFROM fg WHERE heim = 'Heilbronner Falken';"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 14.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Falken haben in dieser Saison 10 Heimspiele gewonnen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.8,
+   "fehler": null
+  }
+ },
+ "Wann haben die Falken zuletzt eine Playoff-Serie gewonnen?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Zuletzt haben die Falken in der Saison 2024/25 eine Playoff-Serie gewonnen – und zwar zwei:\n\n• Achtelfinale: 3:0 Siege gegen die Füchse Duisburg\n• Viertelfinale: 4:1 Siege gegen die ECDC Memmingen Indians\n\nDanach war im Halbfinale Schluss: 2:4 gegen die Hannover Scorpions. In der Vorsaison 2023/24 lief es ähnlich (Duisburg bzw. TecArt Black Dragons im Achtelfinale, Memmingen im Viertelfinale besiegt, dann 1:4 im Halbfinale gegen Hannover).",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT s.label AS season, ps.round, ta.name AS team_a, tb.name AS team_b, ps.wins_a, ps.wins_b, wt.name AS sieger\nFROM playoff_series ps\nJOIN teams ta ON ta.id = ps.team_a_id\nJOIN teams tb ON tb.id = ps.team_b_id\nLEFT JOIN teams wt ON wt.id = ps.winner_team_id\nJOIN seasons s ON s.id = ps.season_id\nWHERE ('Heilbronner Falken' IN (ta.name, tb.name)) AND ps.winner_team_id IN (ta.id, tb.id)\n  AND (ta.name = 'Heilbronner Falken' OR tb.name = 'Heilbronner Falken')\nORDER BY s.label DESC NULLS LAST LIMIT 10;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 7.0,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Heilbronner Falken haben zuletzt in der Saison 2024/25 im Achtelfinale eine Playoff-Serie gewonnen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.7,
+   "fehler": null
+  }
+ },
+ "Wer hat das Siegtor gegen die Stuttgart Rebels geschossen?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Reed Stark hat das Siegtor geschossen. Beim 3:2 n.V. gegen die Stuttgart Rebels am Nikolaustag (06.12.2026) traf der Deutsch-Amerikaner in der 64. Minute zum entscheidenden Treffer, nachdem Curtis Roach mit einer Abfangaktion den 2-auf-1-Konter eingeleitet hatte.\n\nBesonders stark: Stark hatte zuvor auch schon das 2:2 erzielt, als Justin Scheck ihm querlegte. Zuvor hatte Manuel Nix die Falken im ersten Drittel mit 1:0 in Führung gebracht.",
+   "kategorie": "agent",
+   "quellen": [
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 3)",
+    "Reed Stark mit dem Siegtor in der Overtime (Teil 2)",
+    "Reed Stark mit dem Siegtor in der Overtime"
+   ],
+   "werkzeuge": [
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Rebels",
+       "Siegtor",
+       "Overtime",
+       "Stark"
+      ],
+      "suchsatz": "Siegtor in der Overtime gegen die Stuttgart Rebels",
+      "seit_tagen": 7
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 6.7,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "In der Saison 2024/25 hat Nolan Ritchie das Tor geschossen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.4,
+   "fehler": null
+  }
+ },
+ "Warum hat Chris Schutz in Füssen gefehlt?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Chris Schutz hat beim 4:5 n.V. in Füssen am Freitag, 04.12.2026, krankheitsbedingt gefehlt – er schaffte es nicht in den Spieltagskader.\n\nZusätzlich fehlten Kapitän und Topscorer Frédérik Cabana sowie Kontingentstürmer Erik Němec verletzt, dazu der langzeitverletzte Paul Fabian. Damit stand Coach Jason O'Leary nur einer von drei Kontingentspielern zur Verfügung.",
+   "kategorie": "agent",
+   "quellen": [
+    "Last-Second-Schock im Allgäu! Falken lassen in Füssen zwei Punkte liegen",
+    "Unser Line-up für das Auswärtsspiel beim EV Füssen steht!"
+   ],
+   "werkzeuge": [
+    [
+     "newsuchen",
+     {
+      "stichworte": "[\"Schutz\", \"Füssen\", \"fehlte\", \"verletzt\", \"Aufstellung\"]",
+      "suchsatz": "Warum hat Chris Schutz beim Spiel in Füssen gefehlt?",
+      "seit_tagen": "14"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "anzahl": 6,
+      "seit_tagen": 14,
+      "stichworte": [
+       "Schutz",
+       "Füssen",
+       "fehit",
+       "verletzt",
+       "Aufstellung"
+      ],
+      "suchsatz": "Warum hat Chris Schutz beim Spiel in Füssen gefehlt?"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 8.5,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, warum Chris Schutz in Füssen gefehlt hat. Die Texte befassen sich primär mit seiner Verpflichtung durch die Heilbronner Falken sowie seiner bisherigen Station bei den Selber Wölfen [1, 2, 3]. Da die Frage nicht durch die vorliegenden Dokumente abgedeckt werden kann, muss ich dies ehrlich mitteilen.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Offensives Ausrufezeichen: HEC Falken verpflichten Top-Stürmer Chris Schutz Heilbronner Falken (Teil 2)",
+    "Heilbronner Kader wächst weiter an (Teil 2)",
+    "Offensives Ausrufezeichen: HEC Falken verpflichten Top-Stürmer Chris Schutz Heilbronner Falken",
+    "Grandiose Aufholjagd mit drei Punkten belohnt Heilbronner Falken (Teil 2)",
+    "Falken fordern den DSC bis zum Schluss – Deggendorf jubelt erst im Penaltyschießen (Teil 5)",
+    "Aktuelles Heilbronner Falken (Teil 2)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.7,
+   "fehler": null
+  }
+ },
+ "Wie viele Punkte Rückstand haben die Falken auf Platz 1?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Die Falken liegen mit 51 Punkten auf Platz 4, der ESV Kaufbeuren führt die Tabelle mit 62 Punkten an – das sind 11 Punkte Rückstand auf Platz 1 nach 24 Spielen.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": "smart",
+   "dauer_s": 1.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "keine Daten",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.0,
+   "fehler": null
+  }
+ },
+ "Wer ist der Kapitän der Falken?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Der Kapitän der Heilbronner Falken ist Frederik Cabana. Er führt das Team als Center an und ist mit 32 Punkten aus 19 Spielen auch der Topscorer der laufenden Saison. Aktuell muss er allerdings pausieren, da er sich im Spiel gegen die HC Tigers eine Verletzung zugezogen hat.",
+   "kategorie": "agent",
+   "quellen": [
+    "Freddy Cabana und Justin Scheckmüssen pausieren.",
+    "Reed Stark mit dem Siegtor in der Overtime",
+    "Last-Second-Schock im Allgäu! Falken lassen in Füssen zwei Punkte liegen"
+   ],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT player, position, role, jersey_number FROM falken_skater_stats WHERE season = (SELECT max(season) FROM season_standings WHERE games_played > 0) AND role ILIKE '%captain%' ORDER BY player;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT p.name AS spieler, ps.role, ps.jersey_number\nFROM player_seasons ps\nJOIN players p ON p.id = ps.player_id\nJOIN teams t ON t.id = ps.team_id\nJOIN seasons s ON s.id = ps.season_id\nWHERE t.name = 'Heilbronner Falken'\n  AND s.label = (SELECT max(season) FROM season_standings WHERE games_played > 0)\n  AND ps.role IS NOT NULL\nORDER BY ps.role NULLS LAST, p.name;"
+     }
+    ],
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT s.label AS saison, p.name AS spieler, ps.role, ps.jersey_number\nFROM player_seasons ps\nJOIN players p ON p.id = ps.player_id\nJOIN teams t ON t.id = ps.team_id\nJOIN seasons s ON s.id = ps.season_id\nWHERE t.name ILIKE '%Heilbronner%'\n  AND ps.role IS NOT NULL\nORDER BY s.label DESC NULLS LAST LIMIT 15;"
+     }
+    ],
+    [
+     "news_suchen",
+     {
+      "stichworte": [
+       "Kapitän",
+       "C",
+       "Mannschaft"
+      ],
+      "suchsatz": "Wer ist der Kapitän der Heilbronner Falken in der Saison 2026/27?"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 20.9,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Der Kapitän der Heilbronner Falken ist Frédérik Cabana [1]. Er wird zudem als ein ganz wichtiger Baustein des Kaders bezeichnet [2].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Kaderplanung der HEC Falken: Oberligist hat viele ...",
+    "HEC Falken: Eine Zwischenbilanz nach gut einem Viertel der Oberliga-Hauptrunde - STIMME.de",
+    "Philipp Nuss wird ein HEC Falke! Heilbronner Falken",
+    "Heilbronner Falken vor Führungswechsel: Franz Böllinger kündigt Rückzug an - STIMME.de",
+    "Traurige Gewissheit: Wahrscheinliches Saison-Aus für Paul Fabian"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.5,
+   "fehler": null
+  }
+ },
+ "Wer ist Bundeskanzler?": {
+  "kontext": null,
+  "agent": {
+   "antwort": "Das liegt außerhalb meines Gebiets – ich kenne mich nur mit den Heilbronner Falken und Eishockey aus. Frag mich gern nach Tabelle, Spielplan, Kader oder den neuesten Falken-Meldungen!",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": "smart",
+   "dauer_s": 1.8,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die bereitgestellten Quellen enthalten keine Informationen darüber, wer der Bundeskanzler ist. Die Texte befassen sich primär mit den Heilbronner Falken, der Oberliga-Saison und lokalen Nachrichten aus Baden-Württemberg [1], [2], [3], [4], [5], [6]. Daher kann ich diese Frage basierend auf den vorliegenden Informationen nicht beantworten.",
+   "kategorie": "narrative",
+   "quellen": [
+    "Heilbronner Falken erhalten Zulassung für Oberliga-Saison 2025/2026 Heilbronner Falken (Teil 3)",
+    "Falken: Ernährung in den Playoffs - SWR Aktuell",
+    "Löwen empfangen Falken: Kammerer kündigt „Highlight-Spiel\" an (Teil 4)",
+    "Spielt Eishockey-Oberligist Saison zu Ende? Traditionsclub Heilbronner Falken zum dritten Mal insolvent (Teil 9)",
+    "Rettung für die Falken: Profi-Eishockey in Heilbronn geht weiter (Teil 8)",
+    "News Heilbronner Falken (Teil 4)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 4.9,
+   "fehler": null
+  }
+ },
+ "Wie viele Tore hat er davon geschossen?": {
+  "kontext": "Frage: Wer ist Topscorer der Falken?\nAntwort: Frédérik Cabana führt mit 32 Punkten.",
+  "agent": {
+   "antwort": "Frédérik Cabana hat in dieser Saison 11 Tore geschossen — bei 19 Spielen kommen zu seinen 32 Punkten also 21 Vorlagen dazu.\n\nZum Einordnen seine bisherigen Falken-Saisons in Klammern:\n• 2025/26: 27 Tore, 30 Assists, 57 Punkte in 46 Spielen\n• 2024/25: 19 Tore, 34 Assists, 53 Punkte in 38 Spielen\n• 2023/24: 23 Tore, 32 Assists, 55 Punkte in 39 Spielen\n• 2022/23: 11 Tore, 12 Assists, 23 Punkte in 44 Spielen",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT season, player, games_played, goals, assists, points FROM falken_skater_stats WHERE similarity(player, 'Frédérik Cabana') > 0.3 AND points IS NOT NULL ORDER BY season DESC LIMIT 10;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 10.1,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Frédérik Cabana hat davon 11 Tore geschossen.",
+   "kategorie": "fact",
+   "quellen": [],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 2.7,
+   "fehler": null
+  }
+ },
+ "Und wie haben sie gegen die gespielt?": {
+  "kontext": "Frage: Wer ist Tabellenführer?\nAntwort: Der ESV Kaufbeuren führt mit 62 Punkten.",
+  "agent": {
+   "antwort": "Die Bilanz gegen Tabellenführer ESV Kaufbeuren in dieser Saison liest sich gut:\n\n• 20.09.2026: Heilbronner Falken – ESV Kaufbeuren 4:1 (Heimsieg)\n• 24.11.2026: ESV Kaufbeuren – Heilbronner Falken 5:2 (Auswärtsniederlage)\n\nAlso eins von zwei Duellen gewonnen, insgesamt 6:6 Tore. Kaufbeuren führt trotzdem mit 62 Punkten vor den Falken auf Rang 4 mit 51 Zählern.",
+   "kategorie": "agent",
+   "quellen": [],
+   "werkzeuge": [
+    [
+     "datenbank_abfragen",
+     {
+      "sql": "SELECT to_char(g.date, 'DD.MM.YYYY') AS termin,\n       ht.name AS heim, at.name AS gaest,\n       g.home_score, g.away_score, g.overtime, g.shootout\nFROM games g\nJOIN teams ht ON ht.id = g.home_team_id\nJOIN teams at ON at.id = g.away_team_id\nJOIN seasons s ON s.id = g.season_id\nWHERE (ht.name ILIKE '%Heilbronner%' OR at.name ILIKE '%Heilbronner%')\n  AND (ht.name ILIKE '%Kaufbeuren%' OR at.name ILIKE '%Kaufbeuren%')\n  AND g.home_score IS NOT NULL\n  AND s.label = (SELECT max(season) FROM season_standings WHERE games_played > 0)\nORDER BY g.date DESC;"
+     }
+    ]
+   ],
+   "modell": "smart",
+   "dauer_s": 12.0,
+   "fehler": null
+  },
+  "klassisch": {
+   "antwort": "Die Heilbronner Falken haben das Auswärtsspiel gegen den ESV Kaufbeuren verloren [2]. Im Spiel fanden die Falken generell gut aus der Kabine, hatten es jedoch schwer, gegen die clever verteidigenden Spieler klare Torchancen herauszuspielen [2]. Während die Falken in längeren Druckphasen kaum zu gefährlichen Abschlüssen kamen, tauchte Kaufbeuren nach Kontern immer wieder vor dem Heilbronner Tor auf [2].",
+   "kategorie": "narrative",
+   "quellen": [
+    "Drei Spiele in sechs Tagen",
+    "Keine Punkte im Allgäu: Falken verlieren in Kaufbeuren (Teil 4)",
+    "Oberliga Süd: Passau gelingt spektakuläre Aufholjagd, DSC siegt ... (Teil 2)",
+    "Süßes statt Saures: Falken holen achten Sieg in Folge Heilbronner Falken",
+    "Kaderplanung der HEC Falken: Oberligist hat viele ...",
+    "Rettung für die Falken: Profi-Eishockey in Heilbronn geht weiter (Teil 8)"
+   ],
+   "werkzeuge": [],
+   "modell": null,
+   "dauer_s": 3.8,
+   "fehler": null
+  }
+ }
+}

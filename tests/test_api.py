@@ -22,6 +22,9 @@ TOKEN = "test-geheimnis"
 @pytest.fixture(autouse=True)
 def _token(monkeypatch):
     monkeypatch.setattr(api_modul.settings, "api_token", TOKEN)
+    # Die Vertragstests ersetzen die klassische Pipeline; den Agenten-Weg
+    # prüfen die Tests am Ende der Datei eigens.
+    monkeypatch.setattr(api_modul.settings, "horst_modus", "klassisch")
 
 
 @pytest.fixture
@@ -274,3 +277,67 @@ def test_sammelaufruf_liefert_teilergebnis_bei_gesamtgrenze(client, monkeypatch)
     ergebnisse = r.json()["ergebnisse"]
     assert ergebnisse[0]["antwort"] is not None, "die fertige Frage muss geliefert werden"
     assert any(e["fehler"] and "Gesamtzeit" in e["fehler"] for e in ergebnisse[1:])
+
+
+# ── Agenten-Modus ────────────────────────────────────────────────────────────
+
+def test_agent_antwortet_im_agentenmodus(client, monkeypatch):
+    monkeypatch.setattr(api_modul.settings, "horst_modus", "agent")
+    monkeypatch.setattr(api_modul, "answer", lambda *a, **k: pytest.fail("kein Rückfall erwartet"))
+    monkeypatch.setattr(api_modul, "answer_agent", lambda frage, context=None: {
+        "category": "agent",
+        "answer": "Cabana und Němec fehlen verletzt.",
+        "sources": [{"title": "So gehen wir ins Spiel gegen die Rebels",
+                     "source": "heilbronner-falken", "url": "https://www.hec-falken.de/x/"}],
+        "web_results": [],
+    })
+    r = client.post("/frage", json={"frage": "Wer ist verletzt?"}, headers={"X-Falken-Token": TOKEN})
+    assert r.status_code == 200
+    daten = r.json()
+    assert daten["kategorie"] == "agent" and daten["beantwortet"] is True
+    assert daten["quellen"] == [{"titel": "So gehen wir ins Spiel gegen die Rebels",
+                                 "url": "https://www.hec-falken.de/x/",
+                                 "herkunft": "heilbronner-falken"}]
+
+
+def test_agent_fehler_faellt_auf_klassische_pipeline_zurueck(client, monkeypatch):
+    monkeypatch.setattr(api_modul.settings, "horst_modus", "agent")
+
+    def kaputt(frage, context=None):
+        raise RuntimeError("Cluster weg")
+
+    monkeypatch.setattr(api_modul, "answer_agent", kaputt)
+    monkeypatch.setattr(api_modul, "answer", lambda frage, context=None: _antwort())
+    r = client.post("/frage", json={"frage": "Topscorer?"}, headers={"X-Falken-Token": TOKEN})
+    assert r.status_code == 200
+    assert "Ritchie" in r.json()["antwort"] and r.json()["kategorie"] == "fact"
+
+
+def test_agent_sieht_abgeschaltete_websuche(client, monkeypatch):
+    monkeypatch.setattr(api_modul.settings, "horst_modus", "agent")
+    gesehen = {}
+
+    def agent(frage, context=None):
+        gesehen["aktiv"] = suche_aktiv()
+        gesehen["kontext"] = context
+        return {"category": "agent", "answer": "ok", "sources": [], "web_results": []}
+
+    monkeypatch.setattr(api_modul, "answer_agent", agent)
+    monkeypatch.setattr(api_modul.settings, "exa_api_key", "x")
+    client.post("/frage", json={"frage": "F?", "websuche": False, "kontext": "vorher"},
+                headers={"X-Falken-Token": TOKEN})
+    assert gesehen == {"aktiv": False, "kontext": "vorher"}
+
+
+def test_kein_rueckfall_wenn_die_zeit_nicht_mehr_reicht(client, monkeypatch):
+    monkeypatch.setattr(api_modul.settings, "horst_modus", "agent")
+    monkeypatch.setattr(api_modul.settings, "api_zeitgrenze_sec", 10.0)
+    monkeypatch.setattr(api_modul.settings, "agent_rueckfall_min_sec", 15.0)
+
+    def kaputt(frage, context=None):
+        raise RuntimeError("Zeitbudget erschöpft")
+
+    monkeypatch.setattr(api_modul, "answer_agent", kaputt)
+    monkeypatch.setattr(api_modul, "answer", lambda *a, **k: pytest.fail("Rückfall ohne Zeit"))
+    r = client.post("/frage", json={"frage": "F?"}, headers={"X-Falken-Token": TOKEN})
+    assert r.status_code == 503

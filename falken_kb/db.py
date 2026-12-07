@@ -139,6 +139,21 @@ def exec_sql(query: str) -> list[dict[str, Any]]:
     return data if isinstance(data, list) else []
 
 
+def horst_sql(query: str) -> list[dict[str, Any]]:
+    """Wie exec_sql, aber über die eingeschränkte Rolle horst_leser (Migration 0009).
+
+    Für jedes SQL, das ein Sprachmodell geschrieben hat oder in das Nutzertext
+    einfließt. exec_sql bleibt der Datenpflege vorbehalten.
+
+    Bewusst OHNE sanitize_llm_sql: das ersetzt auch in String-Literalen
+    („%wo hin%“ → „%WHERE hin%“). Wer LLM-SQL bereinigen will, tut das VOR der
+    Prüfung (sql_waechter.gepruefte_abfrage), damit geprüft wird, was läuft.
+    """
+    res = _with_retry(lambda: supabase().rpc("horst_sql", {"query_text": query}).execute())
+    data = res.data
+    return data if isinstance(data, list) else []
+
+
 def vector_search(embedding: list[float], top_k: int = 6) -> list[dict[str, Any]]:
     res = _with_retry(lambda: supabase().rpc("search_articles", {
         "query_embedding": embedding, "match_count": top_k,
