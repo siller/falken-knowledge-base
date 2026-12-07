@@ -33,7 +33,7 @@ from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 from ..config import settings
-from ..db import horst_sql
+from ..db import horst_sql, sanitize_llm_sql
 from .dgx_client import DGXClient
 from .handlers.fact_sql import SCHEMA_CONTEXT
 from .sql_waechter import pruefe_sql
@@ -55,7 +55,7 @@ class AgentFehler(RuntimeError):
 # Datumsangaben
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _datum(wert: Any, mit_zeit: bool = False) -> str:
+def _datum(wert: Any, mit_zeit: bool = False, utc: bool = False) -> str:
     """ISO-Zeitstempel aus Postgres → „Di 08.12.2026 20:00".
 
     Spielzeiten stehen als Wanduhrzeit mit +00:00 in der DB (19:30 ist 19:30
@@ -67,6 +67,9 @@ def _datum(wert: Any, mit_zeit: bool = False) -> str:
         d = datetime.fromisoformat(str(wert).replace("Z", "+00:00"))
     except ValueError:
         return str(wert)[:16]
+    if utc:
+        # articles.published_at ist echte UTC-Zeit, anders als games.date.
+        d = d.astimezone(BERLIN)
     text = f"{_WOCHENTAGE[d.weekday()]} {d:%d.%m.%Y}"
     return f"{text} {d:%H:%M}" if mit_zeit else text
 
@@ -145,7 +148,7 @@ def baue_lagebild(sql: Callable[[str], list[dict[str, Any]]] = horst_sql) -> str
     )
     if schlagzeilen:
         teile.append("Neueste Schlagzeilen (Volltext über news_suchen):\n" + "\n".join(
-            f"{_datum(r.get('published_at'))} · {r.get('source')} · {r.get('title')}"
+            f"{_datum(r.get('published_at'), utc=True)} · {r.get('source')} · {r.get('title')}"
             for r in schlagzeilen))
 
     bestand = sql(
@@ -161,20 +164,33 @@ def baue_lagebild(sql: Callable[[str], list[dict[str, Any]]] = horst_sql) -> str
     return "\n\n".join(teile)
 
 
+LAGEBILD_FEHLT = "(Lagebild gerade nicht verfügbar — bei Bedarf Werkzeuge nutzen.)"
+LAGEBILD_FEHLER_TTL_SEC = 60
+LAGEBILD_GRENZE_SEC = 6.0
+_lagebild_pool = ThreadPoolExecutor(max_workers=1)
+
+
 def lagebild() -> str:
-    """Gecachtes Lagebild; ein Fehler darf die Frage nicht kosten."""
+    """Gecachtes Lagebild; ein Fehler oder eine langsame DB darf die Frage nicht kosten.
+
+    Nur ein Aufbau zur Zeit (die übrigen warten auf den Lock und nehmen dann den
+    Cache), höchstens LAGEBILD_GRENZE_SEC, und ein Fehlschlag wird eine Minute
+    gemerkt, statt bei jeder Frage erneut die volle Zeit zu kosten.
+    """
     global _lagebild_cache
     with _lagebild_lock:
-        if _lagebild_cache and time.time() - _lagebild_cache[0] < LAGEBILD_TTL_SEC:
-            return _lagebild_cache[1]
-    try:
-        text = baue_lagebild()
-    except Exception as e:  # noqa: BLE001
-        logger.warning("Lagebild nicht verfügbar: %s", str(e)[:200])
-        return "(Lagebild gerade nicht verfügbar — bei Bedarf Werkzeuge nutzen.)"
-    with _lagebild_lock:
+        if _lagebild_cache:
+            alter = time.time() - _lagebild_cache[0]
+            ttl = LAGEBILD_FEHLER_TTL_SEC if _lagebild_cache[1] == LAGEBILD_FEHLT else LAGEBILD_TTL_SEC
+            if alter < ttl:
+                return _lagebild_cache[1]
+        try:
+            text = _lagebild_pool.submit(baue_lagebild).result(timeout=LAGEBILD_GRENZE_SEC)
+        except Exception as e:  # noqa: BLE001 — auch TimeoutError
+            logger.warning("Lagebild nicht verfügbar: %s", str(e)[:200] or type(e).__name__)
+            text = LAGEBILD_FEHLT
         _lagebild_cache = (time.time(), text)
-    return text
+        return text
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -307,7 +323,7 @@ class Werkzeugkasten:
             args = argumente if isinstance(argumente, dict) else json.loads(argumente or "{}")
             if not isinstance(args, dict):
                 raise ValueError("Argumente müssen ein Objekt sein")
-        except (json.JSONDecodeError, ValueError) as e:
+        except (json.JSONDecodeError, ValueError, TypeError) as e:
             ergebnis = f"FEHLER: Argumente unlesbar ({e}). Bitte gültiges JSON senden."
             self._protokolliere(name, argumente, ergebnis, start)
             return ergebnis
@@ -346,7 +362,8 @@ class Werkzeugkasten:
         stichworte = stichworte_saeubern(args.get("stichworte"))
         suchsatz = str(args.get("suchsatz") or " ".join(stichworte)).strip()[:300]
         seit = args.get("seit_tagen")
-        seit_tagen = int(seit) if isinstance(seit, (int, float)) and 0 < seit <= 7300 else None
+        seit_tagen = (int(seit) if isinstance(seit, (int, float)) and not isinstance(seit, bool)
+                      and 0 < seit <= 7300 else None)
         try:
             anzahl = max(1, min(8, int(args.get("anzahl") or 6)))
         except (TypeError, ValueError):
@@ -371,7 +388,7 @@ class Werkzeugkasten:
                 "date": str(r.get("published_at") or ""),
             })
             text = re.sub(r"\s+", " ", str(r.get("body") or "")).strip()[:1200]
-            bloecke.append(f"[{kuerzel}] {_datum(r.get('published_at'))} · {r.get('source')} · "
+            bloecke.append(f"[{kuerzel}] {_datum(r.get('published_at'), utc=True)} · {r.get('source')} · "
                            f"{r.get('title')}\n{text}")
         return "\n\n".join(bloecke)
 
@@ -386,7 +403,7 @@ class Werkzeugkasten:
 
     def _datenbank(self, args: dict[str, Any]) -> str:
         try:
-            q = pruefe_sql(str(args.get("sql") or ""))
+            q = pruefe_sql(sanitize_llm_sql(str(args.get("sql") or "")))
         except ValueError as e:
             return f"FEHLER: {e}"
         zeilen = self.sql(q)
@@ -424,7 +441,7 @@ REGELN = """Du bist HORST, der Wissens-Assistent der Heilbronner Falken (Eishock
 
 VORGEHEN
 - Schau zuerst ins LAGEBILD unten. Steht die Antwort dort (Tabelle, letzte/nächste Spiele, Topscorer), antworte direkt ohne Werkzeug.
-- Aktuelles, Personelles und Erzählerisches (Verletzungen, Ausfälle, Aufstellung, Sperren, Transfers, Verträge, Stimmung, Spielberichte, Vereinsnachrichten) → news_suchen. Bei „aktuell/gerade/derzeit“ seit_tagen 14–30 setzen. Aufstellungs-Artikel („Line-up“, „So gehen wir ins Spiel“) nennen Verletzte und Fehlende.
+- Aktuelles, Personelles und Erzählerisches (Verletzungen, Ausfälle, Aufstellung, Sperren, Transfers, Verträge, Stimmung, Spielberichte, Vereinsnachrichten) → news_suchen. Bei „aktuell/gerade/derzeit“ seit_tagen 14–30 setzen. Aufstellungs-Artikel („Line-up“, „So gehen wir ins Spiel“) nennen Verletzte und Fehlende. Wer in einer Aufstellung NICHT steht, spielt nicht — das ist kein Zeichen, dass er wieder fit ist. Genesen ist nur, wer wieder im Aufgebot steht oder ausdrücklich als zurück gemeldet wird.
 - Zahlen, Ergebnisse, Bilanzen, Rekorde, Historie, Kader und Statistik → datenbank_abfragen. Bei Fehler oder 0 Zeilen die Abfrage korrigieren und erneut versuchen.
 - Kombiniere Quellen, wenn die Frage beides braucht (z. B. Form = Ergebnisse + Spielberichte). Rufe unabhängige Werkzeuge in derselben Runde gleichzeitig auf.
 - Bewertende Fragen („bester Spieler“, „denkwürdigstes Spiel“, „wer ist in Form“, „worauf achten“) beantwortest du mit Daten begründet, nicht ablehnen. Kennzeichne Einschätzungen als solche.
@@ -583,7 +600,7 @@ def answer_agent(question: str, context: str | None = None, *,
                 # oder die alte Pipeline (Review-Befund I1).
                 # Die Schlussantwort darf den Rest nutzen (lange Antworten).
                 "timeout": max(3.0, min(rest, settings.agent_aufruf_sec)
-                               if mit_werkzeugen else rest),
+                               if mit_werkzeugen or modell_idx < len(modelle) - 1 else rest),
                 "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
             }
             if mit_werkzeugen:

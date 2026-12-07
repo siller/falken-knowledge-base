@@ -352,3 +352,63 @@ def test_xml_und_table_kurzform_werden_vorab_abgewiesen():
               "WITH x AS (TABLE teams) SELECT * FROM x"]:
         with pytest.raises(ValueError):
             pruefe_sql(q)
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT count(*) FROM games g WHERE EXTRACT(YEAR FROM g.date) = 2024",
+    "SELECT * FROM games g WHERE g.home_score IS DISTINCT FROM g.away_score",
+    "SELECT substring(s.label FROM 1 FOR 4) FROM seasons s",
+    "SELECT trim(both ' ' FROM t.name) FROM teams t WHERE t.id IS NOT DISTINCT FROM t.id",
+])
+def test_from_in_funktionen_ist_keine_tabelle(sql):
+    pruefe_sql(sql)
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT exec_sql('SELECT email FROM auth.users')",
+    "SELECT upsert_team('x', 'y', 'z')",
+    "SELECT make_system_admin('x')",
+])
+def test_fremde_funktionen_werden_vorab_abgewiesen(sql):
+    with pytest.raises(ValueError):
+        pruefe_sql(sql)
+
+
+def test_gepruefte_abfrage_bereinigt_vor_der_pruefung(monkeypatch):
+    from falken_kb.genai import sql_waechter
+    gesehen = []
+    monkeypatch.setattr(sql_waechter, "horst_sql", lambda q: gesehen.append(q) or [])
+    sql_waechter.gepruefte_abfrage("WAEHLE player FROM falken_skater_stats")
+    assert gesehen == ["SELECT player FROM falken_skater_stats"]
+
+
+def test_artikeldatum_wird_nach_berlin_umgerechnet():
+    from falken_kb.genai.agent import _datum
+    assert _datum("2026-12-07T23:30:00+00:00", utc=True) == "Di 08.12.2026"
+    assert _datum("2026-12-07T23:30:00+00:00") == "Mo 07.12.2026"  # Spielzeit: Wanduhr
+
+
+def test_lagebild_fehler_wird_gemerkt(monkeypatch):
+    aufrufe = []
+
+    def kaputt(*a, **k):
+        aufrufe.append(1)
+        raise RuntimeError("DB weg")
+
+    monkeypatch.setattr(agent_modul, "baue_lagebild", kaputt)
+    monkeypatch.setattr(agent_modul, "_lagebild_cache", None)
+    assert agent_modul.lagebild() == agent_modul.LAGEBILD_FEHLT
+    assert agent_modul.lagebild() == agent_modul.LAGEBILD_FEHLT
+    assert len(aufrufe) == 1
+
+
+def test_wahrheitswert_ist_kein_zeitraum():
+    gesehen = []
+    kasten = _kasten(FakeLLM([]), sql=lambda q: gesehen.append(q) or [ARTIKEL])
+    kasten.ausfuehren("news_suchen", {"stichworte": ["verletz"], "suchsatz": "x", "seit_tagen": True})
+    assert "interval" not in gesehen[0]
+
+
+def test_argumente_als_liste_werden_gemeldet():
+    kasten = _kasten(FakeLLM([]))
+    assert kasten.ausfuehren("news_suchen", ["verletz"]).startswith("FEHLER: Argumente unlesbar")

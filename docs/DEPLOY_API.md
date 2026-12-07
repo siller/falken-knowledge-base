@@ -117,9 +117,9 @@ Alle als Umgebungsvariablen in Cloudron setzbar, Vorgaben in `falken_kb/config.p
 | `AGENT_MODEL` / `AGENT_FALLBACK_MODEL` | smart / gemma | Modelle des Agenten auf pgxapi.siller.io. |
 | `AGENT_BUDGET_SEC` | 26 | Zeitbudget des Agenten. Budget + `AGENT_RUECKFALL_MIN_SEC` ≤ `API_ZEITGRENZE_SEC`, sonst greift der Rückfall nie. |
 | `AGENT_RUECKFALL_MIN_SEC` | 14 | Mindest-Restzeit für den Rückfall auf die alte Pipeline; darunter gleich 503. |
-| `AGENT_AUFRUF_SEC` | 15 | Grenze je Modellaufruf mit Werkzeugen. Hängt `smart`, bleibt Zeit für `gemma`. |
+| `AGENT_AUFRUF_SEC` | 20 | Grenze je Modellaufruf mit Werkzeugen. Hängt `smart`, bleibt Zeit für `gemma`. |
 | `AGENT_WERKZEUG_PUFFER_SEC` | 6 | Werkzeuge müssen so lange vor Budget-Ende fertig sein. |
-| `AGENT_MAX_SCHRITTE` / `AGENT_MAX_TOKENS` | 4 / 450 | Modellrunden und Antwortlänge (Qwen: ~24 Token/s). |
+| `AGENT_MAX_SCHRITTE` / `AGENT_MAX_TOKENS` / `AGENT_WERKZEUG_TOKENS` | 4 / 500 / 1000 | Modellrunden, Länge der Schlussantwort und der Werkzeugrunden (Qwen: ~24 Token/s; lange SQL-Abfragen brauchen 300–500 Token). |
 | `WEB_SEARCH_PROVIDER` | auto | `aus` legt die Websuche still, ohne Schlüssel zu entfernen. |
 
 ## Wenn es klemmt

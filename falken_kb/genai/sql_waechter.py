@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from ..db import horst_sql
+from ..db import horst_sql, sanitize_llm_sql
 
 _VERBOTEN = re.compile(
     r"\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER|CREATE|GRANT|REVOKE|COPY|CALL|DO|"
@@ -57,8 +57,23 @@ _FROM_TEIL = re.compile(
     re.IGNORECASE | re.DOTALL)
 
 
+# FROM kommt auch innerhalb von Funktionen vor — das sind keine Tabellenquellen.
+_FROM_IN_FUNKTION = re.compile(
+    r"\b(EXTRACT|SUBSTRING|TRIM|OVERLAY)\s*\(([^()]*?)\bFROM\b", re.IGNORECASE)
+_DISTINCT_FROM = re.compile(r"\bIS\s+(NOT\s+)?DISTINCT\s+FROM\b", re.IGNORECASE)
+# Funktionen anderer Projekte bzw. der Datenpflege. Die DB sperrt Schreiben
+# ohnehin (horst_sql ist STABLE); das hier ist nur die verständliche Vorab-Absage.
+_FREMDE_FUNKTION = re.compile(
+    r"\b(exec_sql|horst_sql|search_articles|upsert_\w+|make_\w+|cleanup_\w+|perform_\w+|"
+    r"save_\w+|has_role|log_sync_event|touch_updated_at|update_focus_season_flag)\s*\(",
+    re.IGNORECASE)
+
+
 def _tabellen_pruefen(q: str) -> None:
     ohne_strings = _KEIN_STRING.sub("''", q)
+    for _ in range(3):  # verschachtelte Fälle wie substring(trim(x FROM y) FROM 1)
+        ohne_strings = _FROM_IN_FUNKTION.sub(lambda m: f"{m.group(1)}({m.group(2)},", ohne_strings)
+    ohne_strings = _DISTINCT_FROM.sub("IS DISTINCT_VON", ohne_strings)
     ctes = {m.lower() for m in _CTE_NAME.findall(ohne_strings)}
     for _, teil in _FROM_TEIL.findall(ohne_strings):
         for eintrag in teil.split(","):
@@ -100,6 +115,8 @@ def pruefe_sql(sql: str) -> str:
         raise ValueError("nur lesende Abfragen erlaubt")
     if re.search(r"\bTABLE\s+[A-Za-z_]|_to_xml\s*\(|\bxmlelement\b", ohne_strings, re.IGNORECASE):
         raise ValueError("nur Tabellen des Falken-Schemas erlaubt")
+    if _FREMDE_FUNKTION.search(ohne_strings):
+        raise ValueError("diese Funktion ist für Abfragen nicht erlaubt")
     if _FREMDES_SCHEMA.search(ohne_strings):
         raise ValueError("nur Tabellen des Falken-Schemas erlaubt")
     _tabellen_pruefen(q)
@@ -107,5 +124,9 @@ def pruefe_sql(sql: str) -> str:
 
 
 def gepruefte_abfrage(sql: str) -> list[dict[str, Any]]:
-    """Vorprüfung, dann horst_sql (eingeschränkte Rolle) — für alles LLM-SQL."""
-    return horst_sql(pruefe_sql(sql))
+    """Bereinigen, prüfen, dann horst_sql (eingeschränkte Rolle) — für alles LLM-SQL.
+
+    Bereinigt wird zuerst, damit genau das geprüft wird, was danach läuft, und
+    damit die alten Reparaturen (WAEHLE → SELECT, MySQL-Funktionen) greifen.
+    """
+    return horst_sql(pruefe_sql(sanitize_llm_sql(sql)))
