@@ -412,3 +412,11 @@ def test_wahrheitswert_ist_kein_zeitraum():
 def test_argumente_als_liste_werden_gemeldet():
     kasten = _kasten(FakeLLM([]))
     assert kasten.ausfuehren("news_suchen", ["verletz"]).startswith("FEHLER: Argumente unlesbar")
+
+
+
+def test_zweimal_leer_dann_schreibt_das_zweite_modell():
+    llm = FakeLLM([_nachricht(""), _nachricht(""), _nachricht("Gemma antwortet.")])
+    r = answer_agent("Frage?", client=llm, werkzeuge=_kasten(llm), system="S", budget_sec=30)
+    assert r["answer"] == "Gemma antwortet." and r["modell"] == "gemma"
+    assert [a["model"] for a in llm.aufrufe] == ["smart", "smart", "gemma"]
