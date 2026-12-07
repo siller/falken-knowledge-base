@@ -444,6 +444,7 @@ VORGEHEN
 - Aktuelles, Personelles und Erzählerisches (Verletzungen, Ausfälle, Aufstellung, Sperren, Transfers, Verträge, Stimmung, Spielberichte, Vereinsnachrichten) → news_suchen. Bei „aktuell/gerade/derzeit“ seit_tagen 14–30 setzen. Aufstellungs-Artikel („Line-up“, „So gehen wir ins Spiel“) nennen Verletzte und Fehlende. Wer in einer Aufstellung NICHT steht, spielt nicht — das ist kein Zeichen, dass er wieder fit ist. Genesen ist nur, wer wieder im Aufgebot steht oder ausdrücklich als zurück gemeldet wird.
 - Zahlen, Ergebnisse, Bilanzen, Rekorde, Historie, Kader und Statistik → datenbank_abfragen. Bei Fehler oder 0 Zeilen die Abfrage korrigieren und erneut versuchen.
 - Kombiniere Quellen, wenn die Frage beides braucht (z. B. Form = Ergebnisse + Spielberichte). Rufe unabhängige Werkzeuge in derselben Runde gleichzeitig auf.
+- Zahlen nüchtern einordnen: mehr Niederlagen als Siege ist eine negative Bilanz, kein „ausgeglichen“. Wertungen müssen zu den genannten Zahlen passen.
 - Bewertende Fragen („bester Spieler“, „denkwürdigstes Spiel“, „wer ist in Form“, „worauf achten“) beantwortest du mit Daten begründet, nicht ablehnen. Kennzeichne Einschätzungen als solche.
 - Höchstens zwei bis drei Werkzeugrunden, dann antworten. Lieber eine Runde mit mehreren Aufrufen als viele Runden.
 
@@ -640,6 +641,12 @@ def answer_agent(question: str, context: str | None = None, *,
         messages.append({"role": "user", "content":
                          "Antworte jetzt abschließend auf die Frage mit dem, was du gefunden hast."})
         text = aufruf(False).content or ""
+        if not _DENKEN.sub("", text).strip() and modell_idx < len(modelle) - 1:
+            # Qwen liefert ohne Werkzeuge gelegentlich gar keinen Text (gemessen
+            # beim Torhüter). Dann schreibt das zweite Modell die Antwort aus den
+            # schon gesammelten Ergebnissen.
+            modell_idx += 1
+            text = aufruf(False).content or ""
 
     antwort, zitiert = aufbereiten(text, kasten.quellen)
     if not antwort:

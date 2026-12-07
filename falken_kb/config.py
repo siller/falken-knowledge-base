@@ -43,9 +43,10 @@ class Settings(BaseSettings):
     agent_fallback_model: str = "gemma"
     # Bewusst deutlich unter api_zeitgrenze_sec (40 s): scheitert der Agent,
     # bleiben der alten Pipeline noch agent_rueckfall_min_sec (gemessen 4–9 s).
-    agent_budget_sec: float = 26.0
+    agent_budget_sec: float = 29.0
     # Unterhalb dieser Restzeit gibt es keine Werkzeuge mehr, nur noch die Antwort.
-    agent_reserve_sec: float = 10.0
+    # Die Schlussantwort braucht gemessen 6–12 s (bis ~300 Token bei ~24 Token/s).
+    agent_reserve_sec: float = 14.0
     # Grenze je Modellaufruf: hängt `smart`, bleibt Zeit für `gemma`/alte Pipeline.
     agent_aufruf_sec: float = 20.0
     # Werkzeuge müssen so viel vor Budget-Ende fertig sein (Platz für die Antwort).
@@ -56,8 +57,8 @@ class Settings(BaseSettings):
     # Werkzeugrunde: lange SQL-Abfragen haben 300–500 Token.
     agent_werkzeug_tokens: int = 1000
     # Mindest-Restzeit, damit sich der Rückfall auf die alte Pipeline lohnt.
-    # Budget 26 + 14 = 40 = api_zeitgrenze_sec: nach Agent-Ende reicht es noch.
-    agent_rueckfall_min_sec: float = 14.0
+    # Budget 29 + 11 = 40 (alte Pipeline gemessen max. 8,8 s) = api_zeitgrenze_sec: nach Agent-Ende reicht es noch.
+    agent_rueckfall_min_sec: float = 11.0
 
     # Web-Search für Multi-Hop-Fragen und den News-Harvest.
     # Gemessen am 25.07.2026 über unsere sechs Standard-Queries (Treffer auf
