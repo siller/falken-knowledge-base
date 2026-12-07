@@ -20,6 +20,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 
 from ..config import settings
+from ..genai.agent import answer_agent
 from ..genai.orchestrator import answer
 from ..genai.web_search import websuche_aus
 from ..logging_setup import setup_logging
@@ -89,17 +90,40 @@ def _pruefe_token(token: str | None) -> None:
 @app.get("/gesundheit")
 def gesundheit() -> dict[str, str]:
     """Zustandsprüfung für Betrieb und Deployment — ohne Geheimnis erreichbar."""
-    return {"status": "ok", "modell": settings.dgx_chat_model}
+    modus = (settings.horst_modus or "agent").lower()
+    modell = settings.agent_model if modus == "agent" else settings.dgx_chat_model
+    return {"status": "ok", "modell": modell, "modus": modus}
+
+
+def _pipeline(frage: str, kontext: str | None) -> dict[str, Any]:
+    """Werkzeug-Agent zuerst; bei jedem Fehler die klassische Pipeline.
+
+    Der Rückfall bekommt keine eigene Zeitgrenze — die äußere aus
+    _mit_zeitgrenze gilt für beide zusammen. Der Agent hält sein Budget
+    (agent_budget_sec) bewusst darunter, damit eine Absage sauber durchgeht.
+    """
+    if (settings.horst_modus or "agent").lower() == "agent":
+        start = time.time()
+        try:
+            return answer_agent(frage, context=kontext)
+        except Exception as e:  # noqa: BLE001 — jeder Agent-Fehler → alte Pipeline
+            verbraucht = time.time() - start
+            logger.warning("Agent scheiterte nach %.1fs (%s)", verbraucht, str(e)[:200])
+            # Die alte Pipeline braucht gemessen 4–15 s. Bleibt weniger, würde
+            # sie nur in die äußere Zeitgrenze laufen — dann lieber gleich 503.
+            if settings.api_zeitgrenze_sec - verbraucht < settings.agent_rueckfall_min_sec:
+                raise
+    return answer(frage, context=kontext)
 
 
 def _beantworte(frage: str, kontext: str | None, websuche: bool) -> FrageAntwort:
     """Eine Frage durch die Pipeline schicken und in die Antwortform bringen."""
     start = time.time()
     if websuche:
-        ergebnis = answer(frage, context=kontext)
+        ergebnis = _pipeline(frage, kontext)
     else:
         with websuche_aus():
-            ergebnis = answer(frage, context=kontext)
+            ergebnis = _pipeline(frage, kontext)
 
     text = str(ergebnis.get("answer") or "").strip()
     return FrageAntwort(

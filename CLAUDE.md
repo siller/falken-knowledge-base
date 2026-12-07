@@ -66,9 +66,16 @@ Das Postgres-Schema in `supabase/migrations/` ist explizit so designed, dass Pha
 - Rate-Limit 1 Req / 2-3 Sek mit Jitter ±0.5s — auch durch VPN
 - Bei 429/5xx: exponential backoff mit IP-Rotation
 
-### LLM ohne Tool-Use
+### HORST-Antworten: Werkzeug-Agent (seit 07.12.2026)
 
-Gemma hat kein natives Function-Calling wie Claude. Wir lösen mit:
+Die Frage-Schnittstelle (`falken_kb/api/app.py`) beantwortet Fragen mit dem Werkzeug-Agenten in `falken_kb/genai/agent.py`. Er nutzt natives Tool-Calling auf `smart` (Qwen3.8-Flash-Next, PGX-Cluster) und weicht auf `gemma` aus. Die Werkzeuge sind `news_suchen` (Wortstamm + Vektor + Aktualität), `datenbank_abfragen` (lesendes SQL, Schema aus `fact_sql.SCHEMA_CONTEXT`) und `web_suchen` (nur wenn erlaubt). Ein Lagebild mit Tabelle, Spielen, Topscorern und Schlagzeilen steht immer im Systemprompt.
+
+Scheitert der Agent, übernimmt die alte Pipeline, also Router und Handler wie unten beschrieben. `HORST_MODUS=klassisch` schaltet ganz auf die alte Pipeline zurück. Plan und Befund stehen in `docs/superpowers/plans/2026-12-07-horst-agent.md`, der Vergleich an 30 Fragen in `scripts/eval_agent.py`.
+
+Die alte Annahme „Gemma hat kein natives Function-Calling“ gilt seit dem Umbau der Boxen am 08.09.2026 nicht mehr.
+
+### Klassische Pipeline (Rückfall)
+
 1. **Router** (klein, schnell): Klassifiziert Frage in `fact` / `narrative` / `trend` via JSON-Schema-Output
 2. **Handler pro Kategorie:**
    - `fact` → SQL-Generation via JSON-Schema, Postgres-Exec, Synthesis-Step

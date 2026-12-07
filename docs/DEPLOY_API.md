@@ -113,6 +113,13 @@ Alle als Umgebungsvariablen in Cloudron setzbar, Vorgaben in `falken_kb/config.p
 | `API_SAMMEL_MAX` | 10 | Höchstzahl Fragen je Sammelaufruf. |
 | `API_SAMMEL_PARALLEL` | 1 | Gleichzeitigkeit im Sammelaufruf. Nacheinander ist gemessen schneller. |
 | `API_SAMMEL_GESAMT_SEC` | 180 | Gesamtgrenze des Sammelaufrufs. Danach kommt zurück, was fertig ist. |
+| `HORST_MODUS` | agent | `klassisch` schaltet den Werkzeug-Agenten ab, dann antwortet der alte Router. |
+| `AGENT_MODEL` / `AGENT_FALLBACK_MODEL` | smart / gemma | Modelle des Agenten auf pgxapi.siller.io. |
+| `AGENT_BUDGET_SEC` | 26 | Zeitbudget des Agenten. Budget + `AGENT_RUECKFALL_MIN_SEC` ≤ `API_ZEITGRENZE_SEC`, sonst greift der Rückfall nie. |
+| `AGENT_RUECKFALL_MIN_SEC` | 14 | Mindest-Restzeit für den Rückfall auf die alte Pipeline; darunter gleich 503. |
+| `AGENT_AUFRUF_SEC` | 15 | Grenze je Modellaufruf mit Werkzeugen. Hängt `smart`, bleibt Zeit für `gemma`. |
+| `AGENT_WERKZEUG_PUFFER_SEC` | 6 | Werkzeuge müssen so lange vor Budget-Ende fertig sein. |
+| `AGENT_MAX_SCHRITTE` / `AGENT_MAX_TOKENS` | 4 / 450 | Modellrunden und Antwortlänge (Qwen: ~24 Token/s). |
 | `WEB_SEARCH_PROVIDER` | auto | `aus` legt die Websuche still, ohne Schlüssel zu entfernen. |
 
 ## Wenn es klemmt
@@ -138,3 +145,13 @@ schlechtesten Fall hängt ein Faden gut anderthalb Minuten nach.
 `deploy/horst-api.service` enthält eine systemd-Unit für den Fall, dass die
 Schnittstelle einmal auf einem Host ohne Cloudron laufen soll. Auf siller.io
 ist sie nicht der richtige Weg.
+
+## Datenbankzugang für LLM-SQL (seit 08.12.2026)
+
+Alles SQL, das ein Modell schreibt, läuft über die RPC `horst_sql` (Migration
+`0009_horst_leser.sql`), nicht über `exec_sql`. `horst_sql` hat nur die Rechte der Rolle
+`horst_leser`: SELECT auf die Falken-Tabellen, sonst nichts, nur lesend. `exec_sql` gehört
+`supabase_admin` und hätte `auth.users` und die Tabellen anderer Projekte in `public` gelesen.
+Die Gegenprobe gegen die Live-DB steht im Plan `docs/superpowers/plans/2026-12-07-horst-agent.md`.
+
+Die Migration wurde per `ssh cloudron 'docker exec -i supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -1' < supabase/migrations/0009_horst_leser.sql` eingespielt.

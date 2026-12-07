@@ -35,6 +35,30 @@ class Settings(BaseSettings):
     # wiederholt zweimal — eine hängende DGX blockiert damit eine halbe Stunde.
     dgx_timeout_sec: float = 30.0
 
+    # HORST-Modus: "agent" (Werkzeug-Agent, genai/agent.py, mit Rückfall auf die
+    # klassische Pipeline bei jedem Fehler) oder "klassisch" (alter Router).
+    horst_modus: str = "agent"
+    # Qwen3.8-Flash-Next auf dem PGX-Cluster; Gemma auf der DGX als Rückfall.
+    agent_model: str = "smart"
+    agent_fallback_model: str = "gemma"
+    # Bewusst deutlich unter api_zeitgrenze_sec (40 s): scheitert der Agent,
+    # bleiben der alten Pipeline noch agent_rueckfall_min_sec (gemessen 4–9 s).
+    agent_budget_sec: float = 27.0
+    # Unterhalb dieser Restzeit gibt es keine Werkzeuge mehr, nur noch die Antwort.
+    agent_reserve_sec: float = 10.0
+    # Grenze je Modellaufruf: hängt `smart`, bleibt Zeit für `gemma`/alte Pipeline.
+    agent_aufruf_sec: float = 20.0
+    # Werkzeuge müssen so viel vor Budget-Ende fertig sein (Platz für die Antwort).
+    agent_werkzeug_puffer_sec: float = 6.0
+    agent_max_schritte: int = 4
+    # Qwen schreibt ~24 Token/s: 450 Token sind ~19 s — mehr sprengt das Budget.
+    agent_max_tokens: int = 500
+    # Werkzeugrunde: lange SQL-Abfragen haben 300–500 Token.
+    agent_werkzeug_tokens: int = 1000
+    # Mindest-Restzeit, damit sich der Rückfall auf die alte Pipeline lohnt.
+    # Budget 27 + 13 = 40 = api_zeitgrenze_sec: nach Agent-Ende reicht es noch.
+    agent_rueckfall_min_sec: float = 13.0
+
     # Web-Search für Multi-Hop-Fragen und den News-Harvest.
     # Gemessen am 25.07.2026 über unsere sechs Standard-Queries (Treffer auf
     # vertrauenswürdigen Domains): Exa 40/48, Tavily allgemein 22/48,

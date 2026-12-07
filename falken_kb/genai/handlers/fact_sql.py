@@ -10,7 +10,7 @@ import logging
 import re
 from typing import Any
 
-from ...db import exec_sql
+from ..sql_waechter import gepruefte_abfrage as exec_sql
 from ..dgx_client import DGXClient
 
 logger = logging.getLogger(__name__)
