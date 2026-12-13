@@ -24,7 +24,7 @@ Kopf jeder Anfrage. Ohne gesetztes `API_TOKEN` antwortet sie auf **alles** mit
 ## Stand: ausgerollt und geprüft (08.08.2026)
 
 Die Schnittstelle läuft unter **https://horst-api.siller.io** als Cloudron-App
-(Kennung `aad6fab5-593b-4ba8-b5b5-888b7e27a158`, Image `localhost:5555/horst-api:1.0.1`).
+(Kennung `aad6fab5-593b-4ba8-b5b5-888b7e27a158`, seit 13.12.2026 Image `docker.siller.io/horst-api:1.1.1`).
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -41,8 +41,11 @@ wurde die Vorgabe von 40 Sekunden wiederhergestellt.
 
 ### Wie es dorthin kam
 
-- Image liegt in einer Registry **auf dem Server**: `localhost:5555/horst-api:1.0.0`.
-  Container `horst-registry`, Port 127.0.0.1:5555, Daten in `/var/lib/horst-registry`.
+- Image liegt seit 13.12.2026 in der eigenen Registry `docker.siller.io` (Cloudron-App auf
+  my.siller.io; der Server ist dort angemeldet). Nur Images aus dieser Registry kann CareTaker
+  auf Lücken prüfen; `localhost:5555` (Container `horst-registry`, Port 127.0.0.1:5555,
+  Daten in `/var/lib/horst-registry`) ist von außen nicht ladbar und wird nicht mehr
+  verwendet. Ältere Marken bis 1.1.1 liegen dort noch als Rücksprung.
   Dieser Weg statt ghcr.io, weil der vorhandene GitHub-Token zwar anmelden, aber
   nicht hochladen darf.
 - DNS steht bei GoDaddy als A **und** AAAA auf `94.130.182.51` beziehungsweise
@@ -87,8 +90,8 @@ ssh root@94.130.182.51
 rm -rf /tmp/horst-build
 git clone --depth 1 https://github.com/siller/falken-knowledge-base.git /tmp/horst-build
 cd /tmp/horst-build
-docker build -t localhost:5555/horst-api:1.0.1 .
-docker push localhost:5555/horst-api:1.0.1
+docker build -t docker.siller.io/horst-api:<version> .
+docker push docker.siller.io/horst-api:<version>
 ```
 
 Dann in Cloudron unter der App das Image auf die neue Marke ändern und neu starten.
